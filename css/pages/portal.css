@@ -1,0 +1,422 @@
+/* ═══════════════════════════════════════════════
+   PORTAL — index.html
+   Hero, tiles de navegación, calendario,
+   stats, canvas layer, toast y FAB
+═══════════════════════════════════════════════ */
+
+/* ═══ LAYOUT BASE DEL PORTAL ═══ */
+
+.portal-wrap {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.portal-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  background: var(--hero-bg);
+  overflow: hidden;
+  text-align: center;
+}
+
+/* Canvas decorativo de fondo */
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.4;
+  z-index: 0;
+}
+
+/* Contenido sobre el canvas */
+.hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* ═══ HERO TEXTO ═══ */
+
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.8rem, 8vw, 6rem);
+  font-weight: 400;
+  line-height: 1.05;
+  background: var(--hero-title-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.02em;
+}
+
+.hero-quote {
+  font-family: var(--font-quote);
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--muted-2);
+  max-width: 480px;
+  line-height: 1.6;
+  min-height: 2.4em;
+  transition: opacity 0.4s ease;
+}
+
+.hero-date {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ═══ TILES DE NAVEGACIÓN ═══ */
+
+.portal-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 1rem;
+}
+
+.portal-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 1.4rem 1rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--s1);
+  cursor: pointer;
+  transition:
+    background var(--transition-base),
+    border-color var(--transition-base),
+    transform var(--transition-spring),
+    box-shadow var(--transition-base);
+  text-decoration: none;
+  color: inherit;
+}
+
+.portal-tile:hover {
+  background: var(--s2);
+  transform: translateY(-2px);
+}
+
+.portal-tile:active {
+  transform: translateY(0);
+}
+
+.portal-tile__icon {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.portal-tile__label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+/* Colores por espacio */
+.portal-tile[data-space="hub"]:hover {
+  border-color: var(--hub);
+  box-shadow: var(--shadow-glow-hub);
+}
+
+.portal-tile[data-space="studio"]:hover {
+  border-color: var(--studio);
+  box-shadow: var(--shadow-glow-studio);
+}
+
+.portal-tile[data-space="muse"]:hover {
+  border-color: var(--muse);
+  box-shadow: var(--shadow-glow-muse);
+}
+
+.portal-tile[data-space="self"]:hover {
+  border-color: var(--self);
+  box-shadow: var(--shadow-glow-self);
+}
+
+/* ═══ CALENDARIO ═══ */
+
+.portal-cal {
+  width: 100%;
+  max-width: 320px;
+}
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+
+.cal-month {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.cal-nav-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.cal-nav-btn:hover {
+  color: var(--text);
+  background: var(--s2);
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.cal-day-label {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  padding-bottom: 4px;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--muted-2);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.cal-day:hover {
+  background: var(--s2);
+  color: var(--text);
+}
+
+.cal-day--today {
+  background: var(--s2);
+  color: var(--text-strong);
+  border: 1px solid var(--border-strong);
+  font-weight: 600;
+}
+
+.cal-day--has-data {
+  color: var(--muse);
+}
+
+.cal-day--empty {
+  pointer-events: none;
+}
+
+/* ═══ STATS ═══ */
+
+.portal-stats {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 360px;
+  width: 100%;
+}
+
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--s1);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--muted-2);
+}
+
+.stat-pill__icon {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.stat-pill__value {
+  color: var(--text-strong);
+}
+
+/* ═══ TOAST ═══ */
+
+.portal-toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--s2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  padding: 8px 20px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+  z-index: 200;
+  white-space: nowrap;
+}
+
+.portal-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ═══ FAB ═══ */
+
+.portal-fab {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--s2);
+  color: var(--text);
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 100;
+  transition:
+    background var(--transition-base),
+    box-shadow var(--transition-base),
+    transform var(--transition-spring);
+}
+
+.portal-fab:hover {
+  background: var(--s3);
+  box-shadow: var(--shadow-glow-muse);
+  transform: scale(1.08);
+}
+
+/* ═══ TOP BAR DEL PORTAL ═══ */
+/* Portal usa su propia top bar, no el layout-shell */
+
+.portal-top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.1rem 2.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  backdrop-filter: blur(8px);
+}
+
+.portal-top-bar__left,
+.portal-top-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.portal-logo {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.portal-nav-btn {
+  padding: 4px 8px;
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.portal-nav-btn:hover {
+  color: var(--text);
+  background: var(--s2);
+}
+
+/* ═══ RESPONSIVE ═══ */
+
+@media (max-width: 600px) {
+  .portal-tiles {
+    max-width: 300px;
+    gap: 10px;
+  }
+
+  .portal-tile {
+    padding: 1.1rem 0.8rem;
+  }
+
+  .portal-tile__icon {
+    font-size: 1.5rem;
+  }
+
+  .portal-top-bar {
+    padding: 1rem 1rem;
+  }
+
+  .portal-stats {
+    gap: 10px;
+  }
+
+  .portal-fab {
+    bottom: 1.5rem;
+    right: 1.5rem;
+  }
+}

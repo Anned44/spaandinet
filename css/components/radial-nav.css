@@ -1,0 +1,420 @@
+/* ═══════════════════════════════════════════════
+   RADIAL NAV — Andy.net
+   Incluye: botón trigger, dropdown compacto
+   y menú radial circular con animaciones
+═══════════════════════════════════════════════ */
+
+/* ═══ BOTÓN TRIGGER ═══ */
+
+.global-nav-radial-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted-2);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  z-index: 200;
+  flex-shrink: 0;
+}
+
+.global-nav-radial-btn:hover {
+  background: var(--s2);
+  color: var(--text);
+  border-color: var(--muted-2);
+  box-shadow: 0 0 12px rgba(220, 220, 232, 0.15);
+  transform: scale(1.05);
+}
+
+.global-nav-radial-btn:active {
+  transform: scale(0.98);
+}
+
+.global-nav-radial-btn[aria-expanded="true"] {
+  background: var(--s2);
+  color: var(--text);
+}
+
+.global-nav-radial-btn:focus {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* ═══ DROPDOWN COMPACTO ═══ */
+
+.gnav-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 160px;
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(0.97);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0.18s;
+  z-index: 999;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.gnav-dropdown.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.gnav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--muted-2);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  transition: background 0.15s, color 0.15s;
+  cursor: pointer;
+}
+
+.gnav-item:hover {
+  background: var(--s2);
+  color: var(--text);
+}
+
+.gnav-item--active {
+  color: var(--text);
+  background: var(--s2);
+}
+
+.gnav-item-icon {
+  font-size: 14px;
+  width: 18px;
+  text-align: center;
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.gnav-item--active .gnav-item-icon {
+  opacity: 1;
+}
+
+.gnav-item-name {
+  flex: 1;
+}
+
+/* Ocultar overlay del menú radial viejo si coexisten */
+.global-radial-menu-overlay,
+.global-radial-menu-backdrop {
+  display: none !important;
+}
+
+/* ═══ MENÚ RADIAL CIRCULAR ═══ */
+
+.global-radial-menu {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 320px;
+  height: 320px;
+  margin-left: -160px;
+  margin-top: -160px;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.global-radial-menu.open {
+  pointer-events: auto;
+}
+
+.global-radial-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 70px;
+  height: 70px;
+  margin-left: -35px;
+  margin-top: -35px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: linear-gradient(
+    135deg,
+    rgba(200, 200, 220, 0.08),
+    transparent
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: var(--text);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 101;
+  font-weight: 300;
+}
+
+.global-radial-menu.open .global-radial-center {
+  opacity: 1;
+}
+
+/* Items radiales */
+
+.global-radial-item {
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--s1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  cursor: pointer;
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  opacity: 0;
+  transform: scale(0);
+  top: 50%;
+  left: 50%;
+  margin-left: -35px;
+  margin-top: -35px;
+  z-index: 102;
+  user-select: none;
+  font-weight: 300;
+  text-decoration: none;
+}
+
+.global-radial-menu.open .global-radial-item {
+  animation: item-appear 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay, 0s) both;
+}
+
+.global-radial-item:nth-child(2) { --delay: 0.05s; }
+.global-radial-item:nth-child(3) { --delay: 0.10s; }
+.global-radial-item:nth-child(4) { --delay: 0.15s; }
+.global-radial-item:nth-child(5) { --delay: 0.20s; }
+.global-radial-item:nth-child(6) { --delay: 0.25s; }
+
+@keyframes item-appear {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) var(--item-translate, translate(0, 0));
+  }
+}
+
+/* Posiciones (fallback manual) */
+.global-radial-item:nth-child(2) {
+  top: 10px;
+  left: 50%;
+  margin-left: -35px;
+}
+.global-radial-item:nth-child(3) { right: 25px; top: 35px; }
+.global-radial-item:nth-child(4) { right: 60px; bottom: 50%; }
+.global-radial-item:nth-child(5) { right: 25px; bottom: 35px; }
+.global-radial-item:nth-child(6) {
+  left: 50%;
+  bottom: 10px;
+  margin-left: -35px;
+}
+
+/* Hover items */
+
+.global-radial-item:hover {
+  box-shadow: 0 0 20px var(--item-color, rgba(200, 200, 220, 0.4));
+  border-color: var(--item-color, var(--border));
+  transform: scale(1.2) var(--item-translate, translate(0, 0));
+  filter: drop-shadow(
+    0 0 10px var(--item-color, rgba(200, 200, 220, 0.3))
+  );
+}
+
+.global-radial-item:focus {
+  outline: 2px solid var(--item-color);
+  outline-offset: 2px;
+}
+
+/* Colores por espacio */
+
+.global-radial-item[data-space="portal"] {
+  --item-color: rgba(136, 136, 136, 0.6);
+  color: var(--muted-2);
+  border-color: var(--muted-2);
+}
+
+.global-radial-item[data-space="hub"] {
+  --item-color: rgba(90, 122, 170, 0.6);
+  color: var(--hub);
+  border-color: var(--hub);
+}
+
+.global-radial-item[data-space="studio"] {
+  --item-color: rgba(200, 150, 90, 0.6);
+  color: var(--studio);
+  border-color: var(--studio);
+}
+
+.global-radial-item[data-space="muse"] {
+  --item-color: rgba(155, 122, 184, 0.6);
+  color: var(--muse);
+  border-color: var(--muse);
+}
+
+.global-radial-item[data-space="self"] {
+  --item-color: rgba(200, 110, 138, 0.6);
+  color: var(--self);
+  border-color: var(--self);
+}
+
+/* Estado activo */
+
+.global-radial-item.active {
+  border-width: 2px;
+  box-shadow: 0 0 30px var(--item-color);
+  cursor: default;
+}
+
+.global-radial-item.active:hover {
+  transform: scale(1.15) var(--item-translate, translate(0, 0));
+}
+
+/* Tooltip */
+
+.global-radial-tooltip {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.95);
+  color: var(--text);
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  bottom: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid var(--border);
+  font-weight: 300;
+}
+
+.global-radial-item:hover .global-radial-tooltip {
+  opacity: 1;
+}
+
+/* Overlay */
+
+.global-radial-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(2px);
+  display: none;
+  z-index: 99;
+  cursor: pointer;
+}
+
+.global-radial-menu.open ~ .global-radial-overlay,
+.global-radial-overlay.open {
+  display: block;
+  animation: overlay-fade 0.2s ease;
+}
+
+@keyframes overlay-fade {
+  from { opacity: 0; backdrop-filter: blur(0px); }
+  to   { opacity: 1; backdrop-filter: blur(2px); }
+}
+
+/* ═══ RESPONSIVE ═══ */
+
+@media (max-width: 768px) {
+  .global-nav-radial-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .global-radial-menu {
+    width: 280px;
+    height: 280px;
+    margin-left: -140px;
+    margin-top: -140px;
+  }
+
+  .global-radial-center {
+    width: 60px;
+    height: 60px;
+    margin-left: -30px;
+    margin-top: -30px;
+    font-size: 24px;
+  }
+
+  .global-radial-item {
+    width: 60px;
+    height: 60px;
+    margin-left: -30px;
+    margin-top: -30px;
+    font-size: 22px;
+  }
+
+  .global-radial-item:nth-child(2) { top: 15px; }
+  .global-radial-item:nth-child(3) { right: 20px; top: 35px; }
+  .global-radial-item:nth-child(4) { right: 50px; }
+  .global-radial-item:nth-child(5) { right: 20px; bottom: 35px; }
+  .global-radial-item:nth-child(6) { bottom: 15px; }
+}
+
+@media (max-width: 480px) {
+  .global-radial-menu {
+    width: 240px;
+    height: 240px;
+    margin-left: -120px;
+    margin-top: -120px;
+  }
+
+  .global-radial-center {
+    width: 50px;
+    height: 50px;
+    margin-left: -25px;
+    margin-top: -25px;
+    font-size: 20px;
+  }
+
+  .global-radial-item {
+    width: 50px;
+    height: 50px;
+    margin-left: -25px;
+    margin-top: -25px;
+    font-size: 18px;
+  }
+
+  .global-radial-tooltip {
+font-size: 7px;
+    padding: 5px 10px;
+    bottom: -24px;
+  }
+}

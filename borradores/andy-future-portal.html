@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AndyNet Futurista</title>
+
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=cabinet-grotesk@500,700,800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #071018;
+      --bg-2: #0b1722;
+      --surface: rgba(12, 26, 38, 0.62);
+      --surface-2: rgba(19, 37, 53, 0.72);
+      --border: rgba(120, 210, 255, 0.18);
+      --text: #e7f6ff;
+      --muted: #89a6b8;
+      --primary: #63e6ff;
+      --primary-2: #22c7d6;
+      --glow: rgba(99, 230, 255, 0.28);
+      --violet: rgba(136, 110, 255, 0.22);
+      --success: #78f0c8;
+      --warning: #ffca70;
+      --danger: #ff7a9f;
+      --radius: 22px;
+      --radius-sm: 14px;
+      --shadow: 0 20px 60px rgba(0,0,0,0.35);
+      --font-display: "Cabinet Grotesk", sans-serif;
+      --font-body: "Satoshi", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(34,199,214,0.12), transparent 28%),
+        radial-gradient(circle at 80% 30%, rgba(93,131,255,0.12), transparent 26%),
+        radial-gradient(circle at 50% 80%, rgba(99,230,255,0.09), transparent 30%),
+        linear-gradient(180deg, #071018 0%, #09121b 45%, #050b12 100%);
+      color: var(--text);
+      font-family: var(--font-body);
+    }
+
+    canvas {
+      display: block;
+    }
+
+    #three-canvas, #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #fx-canvas {
+      pointer-events: none;
+      opacity: 0.45;
+      mix-blend-mode: screen;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.05;
+      background-image:
+        radial-gradient(rgba(255,255,255,0.8) 0.5px, transparent 0.5px);
+      background-size: 4px 4px;
+      mix-blend-mode: soft-light;
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.08;
+      background:
+        linear-gradient(
+          to bottom,
+          transparent,
+          transparent 2px,
+          rgba(99,230,255,0.08) 3px
+        );
+      background-size: 100% 4px;
+      mix-blend-mode: screen;
+    }
+
+    .ui {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 24px;
+      pointer-events: none;
+    }
+
+    .topbar, .dock, .panel, .metric, .module-chip {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(16, 31, 45, 0.65), rgba(8, 18, 29, 0.62));
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      border-radius: 999px;
+      width: min(1100px, 100%);
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand svg {
+      width: 36px;
+      height: 36px;
+      color: var(--primary);
+      filter: drop-shadow(0 0 12px rgba(99,230,255,0.35));
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+
+    .brand-text strong {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand-text span {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 6px;
+    }
+
+    .nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav a, .ghost-btn {
+      pointer-events: auto;
+      text-decoration: none;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: rgba(255,255,255,0.02);
+      transition: 180ms ease;
+      font-size: 0.92rem;
+    }
+
+    .nav a:hover, .ghost-btn:hover {
+      border-color: var(--border);
+      background: rgba(99,230,255,0.08);
+      box-shadow: 0 0 24px rgba(99,230,255,0.1);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      gap: 24px;
+      width: min(1200px, 100%);
+      margin: 0 auto;
+      padding: 30px 0;
+    }
+
+    .left {
+      max-width: 680px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(99,230,255,0.08);
+      border: 1px solid rgba(99,230,255,0.18);
+      color: #baf4ff;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      pointer-events: auto;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 14px var(--success);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(3.2rem, 7vw, 7rem);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      max-width: 8ch;
+      text-transform: uppercase;
+    }
+
+    .gradient {
+      background: linear-gradient(90deg, #ffffff 0%, #9eeeff 42%, #63e6ff 72%, #b2b7ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      margin: 20px 0 0;
+      max-width: 56ch;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      pointer-events: auto;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 26px;
+      pointer-events: auto;
+    }
+
+    .primary-btn, .secondary-btn {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font: inherit;
+      color: var(--text);
+      transition: 180ms ease;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, rgba(99,230,255,0.25), rgba(34,199,214,0.18));
+      border: 1px solid rgba(99,230,255,0.25);
+      box-shadow: 0 0 28px rgba(99,230,255,0.18);
+    }
+
+    .secondary-btn {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+    }
+
+    .primary-btn:hover, .secondary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(99,230,255,0.16);
+    }
+
+    .right {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .panel-stack {
+      width: min(420px, 100%);
+      display: grid;
+      gap: 14px;
+      pointer-events: auto;
+    }
+
+    .panel {
+      border-radius: var(--radius);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(120deg, rgba(99,230,255,0.06), transparent 40%, transparent 60%, rgba(136,110,255,0.08));
+      pointer-events: none;
+    }
+
+    .panel h3, .metric strong {
+      margin: 0;
+      font-family: var(--font-display);
+      letter-spacing: 0.02em;
+    }
+
+    .panel p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.96rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .metric {
+      border-radius: 18px;
+      padding: 14px;
+      min-height: 96px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.25rem;
+    }
+
+    .metric small {
+      display: block;
+      margin-top: 10px;
+      color: #b8f5e3;
+      font-size: 0.8rem;
+    }
+
+    .modules {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      pointer-events: auto;
+    }
+
+    .module-chip {
+      padding: 11px 14px;
+      border-radius: 999px;
+      color: #dff9ff;
+      font-size: 0.84rem;
+      letter-spacing: 0.04em;
+    }
+
+    .dock {
+      width: min(900px, 100%);
+      margin: auto;
+      border-radius: 999px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    .dock-left, .dock-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mini-pill {
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(99,230,255,0.12);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+
+    .status {
+      color: #b7fff0;
+    }
+
+    @media (max-width: 980px) {
+      .ui {
+        padding: 14px;
+      }
+
+      .topbar {
+        border-radius: 26px;
+        padding: 14px;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        align-items: end;
+      }
+
+      .right {
+        justify-content: flex-start;
+      }
+
+      .panel-stack {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .dock {
+        border-radius: 26px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .dock-left, .dock-right {
+        justify-content: center;
+      }
+
+      h1 {
+        max-width: 10ch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="three-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+  <div class="noise"></div>
+  <div class="scanlines"></div>
+
+  <div class="ui">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" fill="none" aria-label="AndyNet logo">
+          <path d="M32 6L50 16V36L32 46L14 36V16L32 6Z" stroke="currentColor" stroke-width="2"/>
+          <path d="M32 18L40 22.5V31.5L32 36L24 31.5V22.5L32 18Z" stroke="currentColor" stroke-width="2"/>
+          <path d="M32 6V18M50 16L40 22.5M14 16L24 22.5M32 46V36" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <div class="brand-text">
+          <strong>AndyNet</strong>
+          <span>Creative Operating Space</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="#">Portal</a>
+        <a href="#">Studio</a>
+        <a href="#">Muse</a>
+        <a href="#">Hub</a>
+        <a href="#">Self</a>
+      </nav>
+
+      <button class="ghost-btn" id="themePulse">Sync Core</button>
+    </header>
+
+    <main class="hero">
+      <section class="left">
+        <div class="eyebrow">Sistema creativo expandido</div>
+        <h1><span class="gradient">Future</span> Workspace Core</h1>
+        <p class="subtitle">
+          AndyNet como una interfaz viva: memoria, creación, foco, archivo y expansión en un solo ecosistema visual.
+          Este hero mezcla un núcleo 3D, profundidad espacial y una atmósfera de red inteligente.
+        </p>
+
+        <div class="cta-row">
+          <button class="primary-btn" id="boostBtn">Activar núcleo</button>
+          <button class="secondary-btn" id="shiftBtn">Cambiar energía</button>
+        </div>
+
+        <div class="modules">
+          <div class="module-chip">Portal / entrada</div>
+          <div class="module-chip">Studio / creación</div>
+          <div class="module-chip">Muse / ideas</div>
+          <div class="module-chip">Hub / sistema</div>
+          <div class="module-chip">Self / ritual</div>
+        </div>
+      </section>
+
+      <aside class="right">
+        <div class="panel-stack">
+          <div class="panel">
+            <h3>Núcleo orbital</h3>
+            <p>
+              Estructura central con anillos, partículas y geometría reactiva al cursor para sugerir un sistema modular en estado activo.
+            </p>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <span>Signal</span>
+              <strong>98.4%</strong>
+              <small>Stable sync</small>
+            </div>
+            <div class="metric">
+              <span>Modules</span>
+              <strong>05</strong>
+              <small>Linked live</small>
+            </div>
+            <div class="metric">
+              <span>Mode</span>
+              <strong>Deep</strong>
+              <small>Focus field</small>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="dock">
+      <div class="dock-left">
+        <div class="mini-pill status">System online</div>
+        <div class="mini-pill">3D Core</div>
+        <div class="mini-pill">Reactive Grid</div>
+      </div>
+      <div class="dock-right">
+        <div class="mini-pill">Mouse = orbit aura</div>
+        <div class="mini-pill">Click = pulse</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js';
+
+    const canvas = document.getElementById('three-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x071018, 0.035);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0.2, 7.2);
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    const ambient = new THREE.AmbientLight(0x7fdfff, 0.45);
+    scene.add(ambient);
+
+    const pointA = new THREE.PointLight(0x63e6ff, 22, 30, 2);
+    pointA.position.set(2.8, 2.4, 3.6);
+    scene.add(pointA);
+
+    const pointB = new THREE.PointLight(0x6f7cff, 16, 26, 2);
+    pointB.position.set(-3.4, -1.2, 2.8);
+    scene.add(pointB);
+
+    const pointC = new THREE.PointLight(0x22c7d6, 10, 18, 2);
+    pointC.position.set(0, -2.8, -1.8);
+    scene.add(pointC);
+
+    const coreGeometry = new THREE.IcosahedronGeometry(1.05, 1);
+    const coreMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x76efff,
+      emissive: 0x0e3e52,
+      emissiveIntensity: 1.8,
+      roughness: 0.18,
+      metalness: 0.72,
+      transmission: 0.18,
+      transparent: true,
+      opacity: 0.94,
+      clearcoat: 1
+    });
+    const core = new THREE.Mesh(coreGeometry, coreMaterial);
+    group.add(core);
+
+    const wire = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.34, 1),
+      new THREE.MeshBasicMaterial({
+        color: 0x7cefff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.16
+      })
+    );
+    group.add(wire);
+
+    const torusA = new THREE.Mesh(
+      new THREE.TorusGeometry(1.95, 0.03, 16, 220),
+      new THREE.MeshBasicMaterial({ color: 0x63e6ff, transparent: true, opacity: 0.8 })
+    );
+    torusA.rotation.x = Math.PI * 0.55;
+    group.add(torusA);
+
+    const torusB = new THREE.Mesh(
+      new THREE.TorusGeometry(2.45, 0.022, 16, 220),
+      new THREE.MeshBasicMaterial({ color: 0x8b86ff, transparent: true, opacity: 0.42 })
+    );
+    torusB.rotation.y = Math.PI * 0.28;
+    torusB.rotation.x = Math.PI * 0.08;
+    group.add(torusB);
+
+    const torusC = new THREE.Mesh(
+      new THREE.TorusGeometry(1.5, 0.018, 16, 180),
+      new THREE.MeshBasicMaterial({ color: 0xb7ffff, transparent: true, opacity: 0.38 })
+    );
+    torusC.rotation.z = Math.PI * 0.35;
+    group.add(torusC);
+
+    const starsCount = 1600;
+    const starsGeometry = new THREE.BufferGeometry();
+    const starPositions = new Float32Array(starsCount * 3);
+
+    for (let i = 0; i < starsCount; i++) {
+      const i3 = i * 3;
+      const radius = 8 + Math.random() * 18;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos((Math.random() * 2) - 1);
+
+      starPositions[i3] = radius * Math.sin(phi) * Math.cos(theta);
+      starPositions[i3 + 1] = radius * Math.sin(phi) * Math.sin(theta) * 0.5;
+      starPositions[i3 + 2] = radius * Math.cos(phi);
+    }
+
+    starsGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+
+    const starsMaterial = new THREE.PointsMaterial({
+      color: 0xa7eeff,
+      size: 0.03,
+      transparent: true,
+      opacity: 0.8
+    });
+
+    const stars = new THREE.Points(starsGeometry, starsMaterial);
+    scene.add(stars);
+
+    const orbitCount = 240;
+    const orbitGeometry = new THREE.BufferGeometry();
+    const orbitPositions = new Float32Array(orbitCount * 3);
+    const orbitData = [];
+
+    for (let i = 0; i < orbitCount; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const radius = 2.2 + Math.random() * 1.9;
+      const y = (Math.random() - 0.5) * 1.8;
+      orbitPositions[i * 3] = Math.cos(angle) * radius;
+      orbitPositions[i * 3 + 1] = y;
+      orbitPositions[i * 3 + 2] = Math.sin(angle) * radius;
+      orbitData.push({
+        angle,
+        radius,
+        speed: 0.003 + Math.random() * 0.004,
+        y,
+        offset: Math.random() * Math.PI * 2
+      });
+    }
+
+    orbitGeometry.setAttribute('position', new THREE.BufferAttribute(orbitPositions, 3));
+
+    const orbitMaterial = new THREE.PointsMaterial({
+      color: 0x8cf7ff,
+      size: 0.05,
+      transparent: true,
+      opacity: 0.95
+    });
+
+    const orbitParticles = new THREE.Points(orbitGeometry, orbitMaterial);
+    group.add(orbitParticles);
+
+    const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+    let pulse = 0;
+    let energyMode = 0;
+
+    function onResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      fxCanvas.width = window.innerWidth * Math.min(devicePixelRatio, 2);
+      fxCanvas.height = window.innerHeight * Math.min(devicePixelRatio, 2);
+      fxCtx.setTransform(Math.min(devicePixelRatio, 2), 0, 0, Math.min(devicePixelRatio, 2), 0, 0);
+    }
+
+    window.addEventListener('resize', onResize);
+
+    window.addEventListener('pointermove', (e) => {
+      mouse.targetX = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.targetY = (e.clientY / window.innerHeight) * 2 - 1;
+    });
+
+    window.addEventListener('click', () => {
+      pulse = 1;
+    });
+
+    document.getElementById('boostBtn').addEventListener('click', () => {
+      pulse = 1.4;
+    });
+
+    document.getElementById('themePulse').addEventListener('click', () => {
+      pulse = 1.8;
+    });
+
+    document.getElementById('shiftBtn').addEventListener('click', () => {
+      energyMode = (energyMode + 1) % 3;
+      if (energyMode === 0) {
+        coreMaterial.color.set(0x76efff);
+        pointB.color.set(0x6f7cff);
+        torusB.material.color.set(0x8b86ff);
+      } else if (energyMode === 1) {
+        coreMaterial.color.set(0x8fffd7);
+        pointB.color.set(0x34d3b7);
+        torusB.material.color.set(0x7fffd4);
+      } else {
+        coreMaterial.color.set(0xb3c7ff);
+        pointB.color.set(0x9b7cff);
+        torusB.material.color.set(0xc3b0ff);
+      }
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      mouse.x += (mouse.targetX - mouse.x) * 0.04;
+      mouse.y += (mouse.targetY - mouse.y) * 0.04;
+      pulse += (0 - pulse) * 0.035;
+
+      group.rotation.y += 0.0025;
+      group.rotation.x += (mouse.y * 0.28 - group.rotation.x) * 0.03;
+      group.rotation.z += 0.001;
+      group.position.x += (mouse.x * 0.85 - group.position.x) * 0.03;
+      group.position.y += ((-mouse.y * 0.6) - group.position.y) * 0.03;
+
+      core.rotation.x = t * 0.55;
+      core.rotation.y = t * 0.85;
+      core.scale.setScalar(1 + Math.sin(t * 2.4) * 0.04 + pulse * 0.14);
+
+      wire.rotation.x = -t * 0.3;
+      wire.rotation.y = t * 0.5;
+
+      torusA.rotation.z += 0.004 + pulse * 0.004;
+      torusB.rotation.x += 0.0025;
+      torusC.rotation.y -= 0.005;
+
+      const positions = orbitGeometry.attributes.position.array;
+      for (let i = 0; i < orbitCount; i++) {
+        const d = orbitData[i];
+        d.angle += d.speed + pulse * 0.003;
+        const wobble = Math.sin(t * 1.8 + d.offset) * 0.12;
+        positions[i * 3] = Math.cos(d.angle) * (d.radius + wobble);
+        positions[i * 3 + 1] = d.y + Math.sin(t * 1.5 + d.offset) * 0.18;
+        positions[i * 3 + 2] = Math.sin(d.angle) * (d.radius + wobble);
+      }
+      orbitGeometry.attributes.position.needsUpdate = true;
+
+      stars.rotation.y = t * 0.01;
+      stars.rotation.x = Math.sin(t * 0.08) * 0.08;
+
+      camera.position.x += (mouse.x * 0.45 - camera.position.x) * 0.03;
+      camera.position.y += (-mouse.y * 0.25 - camera.position.y + 0.2) * 0.03;
+      camera.lookAt(0, 0, 0);
+
+      pointA.intensity = 22 + Math.sin(t * 3) * 2 + pulse * 12;
+      pointC.intensity = 10 + Math.sin(t * 2.4 + 1) * 1.5 + pulse * 4;
+
+      renderer.render(scene, camera);
+      drawFX(t);
+    }
+
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+
+    function drawFX(time) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      fxCtx.clearRect(0, 0, w, h);
+
+      const gridGap = 42;
+      fxCtx.save();
+      fxCtx.strokeStyle = 'rgba(99,230,255,0.08)';
+      fxCtx.lineWidth = 1;
+
+      for (let x = 0; x < w; x += gridGap) {
+        const offset = Math.sin(time + x * 0.01) * 6 + mouse.x * 14;
+        fxCtx.beginPath();
+        fxCtx.moveTo(x + offset, 0);
+        fxCtx.lineTo(x - offset, h);
+        fxCtx.stroke();
+      }
+
+      for (let y = 0; y < h; y += gridGap) {
+        const offset = Math.cos(time * 1.1 + y * 0.02) * 4 + mouse.y * 10;
+        fxCtx.beginPath();
+        fxCtx.moveTo(0, y + offset);
+        fxCtx.lineTo(w, y - offset);
+        fxCtx.stroke();
+      }
+
+      fxCtx.restore();
+
+      fxCtx.save();
+      fxCtx.globalCompositeOperation = 'screen';
+
+      for (let i = 0; i < 8; i++) {
+        const angle = time * 0.2 + i * (Math.PI * 2 / 8);
+        const x = w * 0.5 + Math.cos(angle) * (120 + i * 18 + pulse * 60);
+        const y = h * 0.5 + Math.sin(angle * 1.2) * (90 + i * 10);
+        const r = 80 + Math.sin(time * 2 + i) * 18 + pulse * 18;
+
+        const grad = fxCtx.createRadialGradient(x, y, 0, x, y, r);
+        grad.addColorStop(0, 'rgba(99,230,255,0.10)');
+        grad.addColorStop(0.5, 'rgba(99,230,255,0.035)');
+        grad.addColorStop(1, 'rgba(99,230,255,0)');
+        fxCtx.fillStyle = grad;
+        fxCtx.beginPath();
+        fxCtx.arc(x, y, r, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+
+      fxCtx.restore();
+
+      fxCtx.save();
+      fxCtx.strokeStyle = 'rgba(180,235,255,0.16)';
+      fxCtx.lineWidth = 1.2;
+      fxCtx.beginPath();
+      for (let i = 0; i < 24; i++) {
+        const x = (w / 23) * i;
+        const y = h * 0.72 + Math.sin(time * 1.5 + i * 0.4 + mouse.x * 2) * 18;
+        if (i === 0) fxCtx.moveTo(x, y);
+        else fxCtx.lineTo(x, y);
+      }
+      fxCtx.stroke();
+      fxCtx.restore();
+    }
+
+    onResize();
+    animate();
+  </script>
+</body>
+</html>

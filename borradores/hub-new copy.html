@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hub · Andy.net</title>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amarante&family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./css/core/base.css" />
+  <link rel="stylesheet" href="./css/core/tokens.css" />
+  <link rel="stylesheet" href="./css/components/layout-shell.css" />
+  <link rel="stylesheet" href="./css/components/radial-nav.css" />
+  <link rel="stylesheet" href="./css/pages/hub/hub-layout.css" />
+  <link rel="stylesheet" href="./css/pages/hub/hub-dashboard.css" />
+  <link rel="stylesheet" href="./css/pages/hub/hub-planner.css" />
+  <link rel="stylesheet" href="./css/pages/hub/hub-inbox.css" />
+
+  <style>
+    .fab-conditional { max-height: 0; overflow: hidden; transition: max-height .25s ease, opacity .2s ease; opacity: 0; }
+    .fab-conditional.visible { max-height: 200px; opacity: 1; }
+    .fab-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .fab-chips-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+    .fab-chip { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .06em; padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); background: none; color: var(--muted); cursor: pointer; transition: all .12s; white-space: nowrap; }
+    .fab-chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .fab-chip.sel { background: var(--s2); border-color: rgba(155,122,184,.45); color: var(--text-strong); }
+
+    .stub-page { padding: 40px 0; text-align: center; font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: .1em; }
+
+    .meta-card { background: var(--s1); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 14px; }
+    .meta-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .meta-card-name { font-size: 14px; color: var(--text-strong); }
+    .meta-card-cat { font-family: var(--font-mono); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; border-radius: 5px; background: var(--s3); color: var(--muted-2); }
+    .meta-card-bar { height: 6px; background: var(--s3); border-radius: 3px; overflow: hidden; margin-bottom: 12px; }
+    .meta-card-fill { height: 100%; border-radius: 3px; transition: width .9s cubic-bezier(.4,0,.2,1); width: 0; }
+    .meta-card-footer { display: flex; align-items: center; gap: 12px; }
+    input[type="range"] { flex: 1; accent-color: var(--hub); }
+
+    .health-trackers { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; margin-bottom: 20px; }
+    .tracker-card { background: var(--s1); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .tracker-icon { font-size: 1.8rem; display: block; margin-bottom: 8px; }
+    .tracker-name { font-family: var(--font-mono); font-size: 9px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+    .tracker-val { font-family: var(--font-mono); font-size: 2rem; font-weight: 400; color: var(--text-strong); display: block; margin-bottom: 10px; }
+    .tracker-unit { font-family: var(--font-mono); font-size: 9px; color: var(--muted); }
+    .tracker-btns { display: flex; gap: 6px; margin-bottom: 14px; }
+    .tracker-btn { background: var(--s2); border: 1px solid var(--border); border-radius: 7px; color: var(--muted-2); font-family: var(--font-mono); font-size: 13px; padding: 5px 14px; cursor: pointer; transition: all .15s; }
+    .tracker-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .tracker-week { display: flex; gap: 4px; }
+    .tracker-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .tracker-day-bar-wrap { width: 100%; height: 44px; background: var(--s3); border-radius: 4px; overflow: hidden; display: flex; align-items: flex-end; }
+    .tracker-day-bar { width: 100%; border-radius: 4px; transition: height .6s ease; }
+    .tracker-day-lbl { font-family: var(--font-mono); font-size: 7px; color: var(--muted); }
+
+    .fin-month-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    .fin-month-btn { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--muted-2); font-family: var(--font-mono); font-size: 12px; padding: 6px 14px; cursor: pointer; transition: all .15s; }
+    .fin-month-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .fin-month-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--text); min-width: 160px; text-align: center; }
+    .fin-overview { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 24px; }
+    .fin-ov-card { background: var(--s1); border: 1px solid var(--border); border-radius: 14px; padding: 20px; text-align: center; }
+    .fin-ov-val { font-family: var(--font-mono); font-size: 1.6rem; font-weight: 400; color: var(--text-strong); display: block; margin-bottom: 4px; }
+    .fin-ov-lbl { font-family: var(--font-mono); font-size: 8px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); display: block; }
+    .fin-add-form { background: var(--s1); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 20px; }
+    .fin-form-title { font-family: var(--font-mono); font-size: 9px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .fin-form-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .fin-input { background: var(--s2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: var(--font-sans); font-size: 12px; padding: 9px 12px; outline: none; transition: border-color .15s; }
+    .fin-input:focus { border-color: var(--border-strong); }
+    .fin-input::placeholder { color: var(--muted); }
+    .fin-select { background: var(--s2); border: 1px solid var(--border); border-radius: 8px; color: var(--muted-2); font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 9px 12px; outline: none; cursor: pointer; appearance: none; -webkit-appearance: none; }
+    .fin-submit { background: var(--s3); border: 1px solid var(--border-strong); border-radius: 8px; color: var(--hub); font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; padding: 9px 16px; cursor: pointer; transition: all .15s; }
+    .fin-submit:hover { background: rgba(90,122,170,.15); color: var(--text-strong); }
+    .fin-movs-list { background: var(--s1); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .fin-movs-title { font-family: var(--font-mono); font-size: 9px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .fin-mov-item { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .fin-mov-item:last-child { border-bottom: none; }
+    .fin-mov-cat { font-family: var(--font-mono); font-size: 7px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; background: var(--s3); color: var(--muted-2); flex-shrink: 0; }
+    .fin-mov-desc { flex: 1; font-size: 12px; color: var(--text); }
+    .fin-mov-date { font-family: var(--font-mono); font-size: 8px; color: var(--muted); flex-shrink: 0; }
+
+    .proy-drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 200; display: none; }
+    .proy-drawer-overlay.open { display: block; }
+    .proy-drawer { position: fixed; right: 0; top: 0; height: 100vh; width: min(480px, 95vw); background: var(--s1); border-left: 1px solid var(--border); z-index: 201; transform: translateX(100%); transition: transform .25s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; }
+    .proy-drawer-overlay.open .proy-drawer { transform: translateX(0); }
+    .proy-drawer-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+    .proy-drawer-title { font-family: var(--font-mono); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted-2); }
+    .proy-drawer-actions { display: flex; gap: 8px; }
+    .proy-drawer-studio-btn { background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--studio); font-family: var(--font-mono); font-size: 9px; padding: 5px 12px; cursor: pointer; transition: all .15s; }
+    .proy-drawer-close { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 2px 6px; transition: color .15s; }
+    .proy-drawer-close:hover { color: var(--text); }
+    .proy-drawer-body { flex: 1; overflow-y: auto; padding: 20px; }
+  </style>
+</head>
+<body>
+  <header class="hub-header">
+    <div class="header-left">
+      <button class="header-logo" type="button" onclick="HubCore.navTo(null,'dashboard')" title="Dashboard">
+        <span class="header-logo-glyph">✦</span>
+        <span class="header-title">Hub</span>
+      </button>
+    </div>
+
+    <div class="header-right">
+      <span class="autosave-indicator" id="autosaveIndicator">guardado</span>
+
+      <button class="theme-toggle" type="button" title="cambiar tema">
+        <span class="theme-toggle-icon"></span>
+        <span class="theme-toggle-label">da</span>
+      </button>
+
+      <button
+        class="global-nav-radial-btn"
+        type="button"
+        data-space="hub"
+        title="Navegar"
+      ></button>
+    </div>
+
+    <div class="global-radial-menu">
+      <div class="global-radial-center"></div>
+      <div class="global-radial-item" data-space="portal"><div class="global-radial-tooltip">Portal</div></div>
+      <div class="global-radial-item active" data-space="hub"><div class="global-radial-tooltip">Hub</div></div>
+      <div class="global-radial-item" data-space="studio"><div class="global-radial-tooltip">Studio</div></div>
+      <div class="global-radial-item" data-space="muse"><div class="global-radial-tooltip">Muse</div></div>
+      <div class="global-radial-item" data-space="self"><div class="global-radial-tooltip">Self</div></div>
+    </div>
+
+    <div class="global-radial-overlay"></div>
+  </header>
+
+  <div class="body-wrap">
+    <nav class="sidebar">
+      <button class="nav-btn active" onclick="HubCore.navTo(this,'dashboard')" title="Dashboard">
+        <span class="nav-icon">◌</span>
+        <span class="nav-label">Dashboard</span>
+      </button>
+
+      <button class="nav-btn" onclick="HubCore.navTo(this,'planner')" title="Planner">
+        <span class="nav-icon">◐</span>
+        <span class="nav-label">Planner</span>
+      </button>
+
+      <button class="nav-btn" onclick="HubCore.navTo(this,'inbox')" title="Inbox">
+        <span class="nav-icon">◎</span>
+        <span class="nav-label">Inbox</span>
+      </button>
+
+      <div class="nav-sep"></div>
+
+      <button class="nav-btn" onclick="HubCore.navTo(this,'metas')" title="Metas">
+        <span class="nav-icon">△</span>
+        <span class="nav-label">Metas</span>
+      </button>
+
+      <button class="nav-btn" onclick="HubCore.navTo(this,'health')" title="Health">
+        <span class="nav-icon">◍</span>
+        <span class="nav-label">Health</span>
+      </button>
+
+      <button class="nav-btn" onclick="HubCore.navTo(this,'finanzas')" title="Finanzas">
+        <span class="nav-icon">◈</span>
+        <span class="nav-label">Finanzas</span>
+      </button>
+
+      <div class="nav-sep"></div>
+
+      <button class="nav-btn" onclick="HubCore.navTo(this,'diario')" title="Diario">
+        <span class="nav-icon">—</span>
+        <span class="nav-label">Diario</span>
+      </button>
+
+      <div class="nav-spacer"></div>
+    </nav>
+
+    <main class="hub-main">
+      <section id="page-dashboard" class="hub-page active">
+        <div class="welcome-bar">
+          <div>
+            <div class="welcome-greeting" id="hubGreeting"></div>
+            <div class="welcome-date" id="hubDate"></div>
+            <div class="welcome-quote" id="hubQuote"></div>
+
+            <div class="clima-inline">
+              <span id="climaEmojiInline" style="font-size:16px;"></span>
+              <span class="clima-inline-temp" id="climaTempInline"></span>
+              <span class="clima-inline-desc" id="climaDescInline">cargando...</span>
+            </div>
+          </div>
+
+          <div class="clima-card">
+            <span class="clima-emoji" id="climaEmoji"></span>
+            <span class="clima-temp" id="climaTemp"></span>
+            <span class="clima-desc" id="climaDesc">cargando...</span>
+            <span class="clima-city">Chihuahua, MX</span>
+          </div>
+        </div>
+
+        <div class="wgrid">
+          <div class="widget w7">
+            <div class="wtitle">
+              <span>planner de hoy</span>
+              <button class="wlink" onclick="HubCore.navTo(document.querySelector('[title=&quot;Planner&quot;]'),'planner')">ver completo</button>
+            </div>
+            <div id="dashPlannerBlocks"></div>
+          </div>
+
+          <div class="widget w5">
+            <div class="wtitle">
+              <span>inbox reciente</span>
+              <button class="wlink" onclick="HubCore.navTo(document.querySelector('[title=&quot;Inbox&quot;]'),'inbox')">ver todos</button>
+            </div>
+            <div id="dashInboxItems"></div>
+          </div>
+
+          <div class="widget w5">
+            <div class="wtitle">
+              <span>proyectos</span>
+              <button class="wlink" onclick="HubCore.openProyDrawer()">ver todos</button>
+            </div>
+            <div id="dashProyItems"></div>
+          </div>
+
+          <div class="widget w4">
+            <div class="wtitle">
+              <span>metas</span>
+              <button class="wlink" onclick="HubCore.navTo(document.querySelector('[title=&quot;Metas&quot;]'),'metas')">ver todas</button>
+            </div>
+            <div id="dashMetasList"></div>
+          </div>
+
+          <div class="widget w3">
+            <div class="wtitle">
+              <span>finanzas</span>
+              <button class="wlink" onclick="HubCore.navTo(document.querySelector('[title=&quot;Finanzas&quot;]'),'finanzas')">detalle</button>
+            </div>
+            <div class="dash-fin-grid" id="dashFinGrid"></div>
+          </div>
+
+          <div class="widget w12">
+            <div class="wtitle">
+              <span>calendario</span>
+              <div class="cal-toggle">
+                <button class="cal-vbtn active" onclick="HubDashboard.setCalView('mes', this)">mes</button>
+                <button class="cal-vbtn" onclick="HubDashboard.setCalView('semana', this)">semana</button>
+                <button class="cal-vbtn" onclick="HubDashboard.setCalView('3dias', this)">3 días</button>
+              </div>
+            </div>
+
+            <div class="cal-nav-row">
+              <button class="cal-nbtn" onclick="HubDashboard.calNav(-1)">‹</button>
+              <div class="cal-nav-title" id="hubCalTitle"></div>
+              <button class="cal-nbtn" onclick="HubDashboard.calNav(1)">›</button>
+            </div>
+
+            <div id="hubCalGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-planner" class="hub-page">
+        <div class="page-h1">Planner</div>
+        <div class="page-sub">organiza tu día bloque a bloque</div>
+
+        <div class="pln-nav">
+          <button class="pln-nav-btn" onclick="HubPlanner.navDay(-1)">‹</button>
+          <div class="pln-nav-date" id="plnNavDate"></div>
+          <button class="pln-nav-btn" onclick="HubPlanner.navDay(1)">›</button>
+          <button class="pln-nav-btn" onclick="HubPlanner.goToday()" style="font-size:9px;letter-spacing:.1em;">hoy</button>
+          <input type="date" class="pln-date-jump" id="plnDateJump" onchange="HubPlanner.goToDate(this.value)" title="ir a fecha" />
+        </div>
+
+        <div class="pln-stats">
+          <div class="pln-stat"><span class="pln-stat-num" id="plnStatE">0</span><span class="pln-stat-lbl">Entradas</span></div>
+          <div class="pln-stat"><span class="pln-stat-num" id="plnStatC" style="color:var(--green);">0</span><span class="pln-stat-lbl">Completadas</span></div>
+          <div class="pln-stat"><span class="pln-stat-num" id="plnStatP" style="color:var(--hub);">0</span><span class="pln-stat-lbl">Progreso</span></div>
+        </div>
+
+        <div class="pln-intencion">
+          <div class="pln-intencion-label">intención del día</div>
+          <input class="pln-intencion-input" id="plnIntencion" placeholder="hoy quiero..." oninput="HubPlanner.saveIntencion()" />
+        </div>
+
+        <div id="plnBlocksContainer"></div>
+      </section>
+
+      <section id="page-inbox" class="hub-page">
+        <div class="page-h1">Inbox</div>
+        <div class="page-sub">capturas · procesa · actúa</div>
+
+        <div class="ibxs-stats">
+          <div class="ibxs-stat active" id="ibxTabPend" onclick="HubInbox.setStatusFilter(this,'pendientes')">
+            <span class="ibxs-num" id="ibxCntPend">0</span>
+            <span class="ibxs-lbl">pendientes</span>
+          </div>
+
+          <div class="ibxs-stat" id="ibxTabTodos" onclick="HubInbox.setStatusFilter(this,'todos')">
+            <span class="ibxs-num" id="ibxCntTodos">0</span>
+            <span class="ibxs-lbl">todos</span>
+          </div>
+
+          <div class="ibxs-stat" id="ibxTabProc" onclick="HubInbox.setStatusFilter(this,'procesados')">
+            <span class="ibxs-num" id="ibxCntProc">0</span>
+            <span class="ibxs-lbl">procesados</span>
+          </div>
+        </div>
+
+        <div class="ibxs-tags" id="ibxTagRow">
+          <button class="ibxs-tag active" data-tag="all" onclick="HubInbox.setTagFilter(this,'all')">todas</button>
+          <button class="ibxs-tag" data-tag="captura" onclick="HubInbox.setTagFilter(this,'captura')">captura</button>
+          <button class="ibxs-tag" data-tag="idea" onclick="HubInbox.setTagFilter(this,'idea')">idea</button>
+          <button class="ibxs-tag" data-tag="tarea" onclick="HubInbox.setTagFilter(this,'tarea')">tarea</button>
+          <button class="ibxs-tag" data-tag="nota" onclick="HubInbox.setTagFilter(this,'nota')">nota</button>
+          <button class="ibxs-tag" data-tag="proyecto" onclick="HubInbox.setTagFilter(this,'proyecto')">proyecto</button>
+          <button class="ibxs-tag" data-tag="evento" onclick="HubInbox.setTagFilter(this,'evento')">evento</button>
+          <button class="ibxs-tag" data-tag="recordatorio" onclick="HubInbox.setTagFilter(this,'recordatorio')">recordatorio</button>
+          <button class="ibxs-tag" data-tag="wishlist" onclick="HubInbox.setTagFilter(this,'wishlist')">wishlist</button>
+        </div>
+
+        <div id="ibxCaptureForm"></div>
+        <div class="ibxs-list" id="ibxItemsList"></div>
+      </section>
+
+      <section id="page-metas" class="hub-page">
+        <div class="page-h1">Metas</div>
+        <div class="page-sub">objetivos · progreso · logros</div>
+
+        <button onclick="HubMetas.showAddForm()" class="btn-primary" style="margin-bottom:20px;">nueva meta</button>
+
+        <div id="addMetaForm" style="display:none; background:var(--s1); border:1px solid var(--bord2); border-radius:16px; padding:22px; margin-bottom:20px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+            <input id="metaNombre" class="fin-input" style="width:100%;" placeholder="nombre de la meta..." />
+            <select id="metaCat" class="fin-select" style="width:100%;">
+              <option value="personal">personal</option>
+              <option value="negocio">negocio</option>
+              <option value="salud">salud</option>
+              <option value="creativo">creativo</option>
+            </select>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-bottom:12px;">
+            <input id="metaDeadline" type="date" class="fin-input" style="flex:1;" />
+            <input id="metaColor" type="color" value="#9b7ab8" style="width:44px;height:40px;border:1px solid var(--border);border-radius:8px;background:var(--s2);cursor:pointer;padding:2px;" />
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button onclick="HubMetas.save()" class="btn-primary">guardar</button>
+            <button onclick="document.getElementById('addMetaForm').style.display='none'" class="btn-ghost">cancelar</button>
+          </div>
+        </div>
+
+        <div id="metasList"></div>
+      </section>
+
+      <section id="page-health" class="hub-page">
+        <div class="page-h1">Health</div>
+        <div class="page-sub">bienestar · hábitos · cuerpo · mente</div>
+
+        <div class="health-trackers" id="healthTrackers"></div>
+
+        <div style="background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:22px;">
+          <div style="font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">
+            notas del día
+          </div>
+          <textarea
+            id="healthNotas"
+            class="fin-input"
+            style="resize:vertical;min-height:80px;line-height:1.6;width:100%;"
+            placeholder="cómo te sientes hoy?..."
+            oninput="HubHealth.saveNotas()"
+          ></textarea>
+        </div>
+      </section>
+
+      <section id="page-finanzas" class="hub-page">
+        <div class="page-h1">Finanzas</div>
+        <div class="page-sub">gastos · ingresos · balance</div>
+
+        <div class="fin-month-nav">
+          <button class="fin-month-btn" onclick="HubFinanzas.navMonth(-1)">‹</button>
+          <div class="fin-month-label" id="finMonthLabel"></div>
+          <button class="fin-month-btn" onclick="HubFinanzas.navMonth(1)">›</button>
+        </div>
+
+        <div class="fin-overview" id="finOverview"></div>
+
+        <div class="fin-add-form">
+          <div class="fin-form-title">nuevo movimiento</div>
+
+          <div class="fin-form-row">
+            <input id="finDesc" class="fin-input" style="flex:2;min-width:150px;" placeholder="descripción..." />
+            <input id="finAmt" type="number" class="fin-input" style="width:120px;" placeholder="monto..." />
+
+            <select id="finTipo" class="fin-select">
+              <option value="gasto">gasto</option>
+              <option value="ingreso">ingreso</option>
+            </select>
+
+            <select id="finCat" class="fin-select">
+              <option>comida</option>
+              <option>transporte</option>
+              <option>negocio</option>
+              <option>salud</option>
+              <option>hogar</option>
+              <option>personal</option>
+              <option>otro</option>
+            </select>
+
+            <button class="fin-submit" onclick="HubFinanzas.addMovimiento()">guardar</button>
+          </div>
+        </div>
+
+        <div class="fin-movs-list">
+          <div class="fin-movs-title">movimientos del mes</div>
+          <div id="finMovsList"></div>
+        </div>
+      </section>
+
+      <section id="page-diario" class="hub-page">
+        <div class="page-h1">Diario</div>
+        <div class="page-sub">reflexiones · intención · journaling</div>
+        <div class="stub-page">próximamente</div>
+      </section>
+    </main>
+  </div>
+
+  <div class="proy-drawer-overlay" id="proyDrawerOverlay" onclick="HubCore.closeProyDrawer(event)">
+    <div class="proy-drawer">
+      <div class="proy-drawer-header">
+        <span class="proy-drawer-title">proyectos</span>
+        <div class="proy-drawer-actions">
+          <button class="proy-drawer-studio-btn" onclick="window.location.href='studio.html'">Studio</button>
+          <button class="proy-drawer-close" onclick="HubCore.closeProyDrawer()">×</button>
+        </div>
+      </div>
+      <div class="proy-drawer-body" id="proyDrawerBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    window.HubMetas = {
+      init() { this.refresh(); },
+      refresh() {
+        const ls = (k, f = []) => {
+          try { return JSON.parse(localStorage.getItem(k)) || f; }
+          catch { return f; }
+        };
+
+        const data = ls('hubmetas', []);
+        const list = document.getElementById('metasList');
+        if (!list) return;
+
+        if (!data.length) {
+          list.innerHTML = '<div class="stub-page">sin metas aún</div>';
+          return;
+        }
+
+        list.innerHTML = data.map(m => `
+          <div class="meta-card">
+            <div class="meta-card-header">
+              <div class="meta-card-name">${m.nombre || 'Meta'}</div>
+              <div class="meta-card-cat">${m.cat || 'general'}</div>
+            </div>
+            <div class="meta-card-bar">
+              <div class="meta-card-fill" data-w="${m.progreso || 0}" style="background:${m.color || '#9b7ab8'};"></div>
+            </div>
+            <div class="meta-card-footer">
+              <input type="range" min="0" max="100" value="${m.progreso || 0}" oninput="HubMetas.setProgress('${m.id}', this.value)" />
+              <span class="fin-mov-date">${m.deadline || ''}</span>
+            </div>
+          </div>
+        `).join('');
+
+        setTimeout(() => {
+          list.querySelectorAll('.meta-card-fill').forEach(el => {
+            el.style.width = `${el.dataset.w}%`;
+          });
+        }, 60);
+      },
+      showAddForm() {
+        const el = document.getElementById('addMetaForm');
+        if (el) el.style.display = 'block';
+      },
+      save() {
+        const ls = (k, f = []) => {
+          try { return JSON.parse(localStorage.getItem(k)) || f; }
+          catch { return f; }
+        };
+        const sv = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+        const nombre = document.getElementById('metaNombre')?.value.trim();
+        const cat = document.getElementById('metaCat')?.value || 'personal';
+        const deadline = document.getElementById('metaDeadline')?.value || '';
+        const color = document.getElementById('metaColor')?.value || '#9b7ab8';
+        if (!nombre) return;
+
+        const metas = ls('hubmetas', []);
+        metas.unshift({
+          id: Date.now(),
+          nombre,
+          progreso: 0,
+          deadline,
+          color,
+          cat
+        });
+
+        sv('hubmetas', metas);
+
+        document.getElementById('metaNombre').value = '';
+        document.getElementById('metaDeadline').value = '';
+        document.getElementById('addMetaForm').style.display = 'none';
+
+        this.refresh();
+        window.HubDashboard?.renderDashMetas?.();
+      },
+      setProgress(id, val) {
+        const ls = (k, f = []) => {
+          try { return JSON.parse(localStorage.getItem(k)) || f; }
+          catch { return f; }
+        };
+        const sv = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+        const metas = ls('hubmetas', []);
+        const meta = metas.find(m => String(m.id) === String(id));
+        if (!meta) return;
+        meta.progreso = Number(val);
+        sv('hubmetas', metas);
+        this.refresh();
+        window.HubDashboard?.renderDashMetas?.();
+      }
+    };
+
+    window.HubHealth = {
+      init() { this.refresh(); },
+      refresh() {
+        const ls = (k, f = null) => {
+          try { return JSON.parse(localStorage.getItem(k)) ?? f; }
+          catch { return f; }
+        };
+
+        const wrap = document.getElementById('healthTrackers');
+        if (!wrap) return;
+
+        const today = new Date().toISOString().slice(0, 10);
+        const data = ls('hubhealth', {
+          agua: 0,
+          sueño: 0,
+          pasos: 0,
+          mood: 0,
+          notas: '',
+          byDay: {}
+        });
+
+        if (!data.byDay) data.byDay = {};
+        if (!data.byDay[today]) {
+          data.byDay[today] = { agua: data.agua || 0, sueño: data.sueño || 0, pasos: data.pasos || 0, mood: data.mood || 0 };
+          localStorage.setItem('hubhealth', JSON.stringify(data));
+        }
+
+        const d = data.byDay[today];
+        const items = [
+          { key: 'agua', icon: '💧', name: 'agua', val: d.agua || 0, unit: 'vasos', color: 'var(--hub)' },
+          { key: 'sueño', icon: '☾', name: 'sueño', val: d.sueño || 0, unit: 'horas', color: 'var(--studio)' },
+          { key: 'pasos', icon: '✦', name: 'pasos', val: d.pasos || 0, unit: 'x1000', color: 'var(--green)' },
+          { key: 'mood', icon: '♡', name: 'mood', val: d.mood || 0, unit: '/10', color: 'var(--pink)' }
+        ];
+
+        wrap.innerHTML = items.map(it => `
+          <div class="tracker-card">
+            <span class="tracker-icon">${it.icon}</span>
+            <div class="tracker-name">${it.name}</div>
+            <span class="tracker-val">${it.val}</span>
+            <span class="tracker-unit">${it.unit}</span>
+            <div class="tracker-btns">
+              <button class="tracker-btn" onclick="HubHealth.bump('${it.key}', -1)">−</button>
+              <button class="tracker-btn" onclick="HubHealth.bump('${it.key}', 1)">+</button>
+            </div>
+            <div class="tracker-week">
+              ${Array.from({ length: 7 }).map((_, i) => {
+                const dd = new Date();
+                dd.setDate(dd.getDate() - (6 - i));
+                const key = dd.toISOString().slice(0, 10);
+                const val = data.byDay?.[key]?.[it.key] || 0;
+                const max = it.key === 'mood' ? 10 : it.key === 'sueño' ? 12 : it.key === 'agua' ? 10 : 15;
+                const h = Math.max(8, Math.min(100, (val / max) * 100));
+                return `
+                  <div class="tracker-day">
+                    <div class="tracker-day-bar-wrap">
+                      <div class="tracker-day-bar" style="height:${h}%; background:${it.color};"></div>
+                    </div>
+                    <div class="tracker-day-lbl">${['L','M','M','J','V','S','D'][i]}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        const notas = document.getElementById('healthNotas');
+        if (notas) notas.value = data.notas || '';
+      },
+      bump(key, delta) {
+        const today = new Date().toISOString().slice(0, 10);
+        let data;
+        try { data = JSON.parse(localStorage.getItem('hubhealth')) || {}; }
+        catch { data = {}; }
+
+        if (!data.byDay) data.byDay = {};
+        if (!data.byDay[today]) data.byDay[today] = { agua: 0, sueño: 0, pasos: 0, mood: 0 };
+
+        const current = Number(data.byDay[today][key] || 0);
+        data.byDay[today][key] = Math.max(0, current + delta);
+        data[key] = data.byDay[today][key];
+
+        localStorage.setItem('hubhealth', JSON.stringify(data));
+        this.refresh();
+      },
+      saveNotas() {
+        let data;
+        try { data = JSON.parse(localStorage.getItem('hubhealth')) || {}; }
+        catch { data = {}; }
+
+        data.notas = document.getElementById('healthNotas')?.value || '';
+        localStorage.setItem('hubhealth', JSON.stringify(data));
+      }
+    };
+
+    window.HubFinanzas = {
+      currentDate: new Date(),
+      init() { this.refresh(); },
+      navMonth(dir) {
+        this.currentDate.setMonth(this.currentDate.getMonth() + dir);
+        this.refresh();
+      },
+      refresh() {
+        const ls = (k, f = []) => {
+          try { return JSON.parse(localStorage.getItem(k)) || f; }
+          catch { return f; }
+        };
+
+        const data = ls('hubfinanzas', []);
+        const d = this.currentDate;
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const pref = `${y}-${m}`;
+
+        const monthLabel = document.getElementById('finMonthLabel');
+        if (monthLabel) {
+          monthLabel.textContent = d.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+        }
+
+        const monthData = data.filter(x => (x.date || '').startsWith(pref));
+        const gastos = monthData.filter(x => x.tipo === 'gasto').reduce((a, b) => a + Math.abs(Number(b.amt || 0)), 0);
+        const ingresos = monthData.filter(x => x.tipo === 'ingreso').reduce((a, b) => a + Number(b.amt || 0), 0);
+        const balance = ingresos - gastos;
+
+        const overview = document.getElementById('finOverview');
+        if (overview) {
+          overview.innerHTML = `
+            <div class="fin-ov-card"><span class="fin-ov-val" style="color:var(--pink);">${gastos.toLocaleString('es-MX')}</span><span class="fin-ov-lbl">gastos</span></div>
+            <div class="fin-ov-card"><span class="fin-ov-val" style="color:var(--green);">${ingresos.toLocaleString('es-MX')}</span><span class="fin-ov-lbl">ingresos</span></div>
+            <div class="fin-ov-card"><span class="fin-ov-val" style="color:${balance >= 0 ? 'var(--green)' : 'var(--pink)'};">${balance.toLocaleString('es-MX')}</span><span class="fin-ov-lbl">balance</span></div>
+          `;
+        }
+
+        const list = document.getElementById('finMovsList');
+        if (!list) return;
+
+        if (!monthData.length) {
+          list.innerHTML = '<div class="stub-page">sin movimientos este mes</div>';
+          return;
+        }
+
+        list.innerHTML = monthData.slice().reverse().map(mov => `
+          <div class="fin-mov-item">
+            <span class="fin-mov-cat">${mov.cat || 'otro'}</span>
+            <span class="fin-mov-desc">${mov.desc || 'movimiento'}</span>
+            <span class="fin-mov-date">${mov.date || ''}</span>
+            <span class="fin-mov-date" style="color:${mov.tipo === 'ingreso' ? 'var(--green)' : 'var(--pink)'};">
+              ${mov.tipo === 'ingreso' ? '+' : '-'}${Math.abs(Number(mov.amt || 0)).toLocaleString('es-MX')}
+            </span>
+          </div>
+        `).join('');
+      },
+      addMovimiento() {
+        const desc = document.getElementById('finDesc')?.value.trim();
+        const amt = Number(document.getElementById('finAmt')?.value || 0);
+        const tipo = document.getElementById('finTipo')?.value || 'gasto';
+        const cat = document.getElementById('finCat')?.value || 'otro';
+        if (!desc || !amt) return;
+
+        let data;
+        try { data = JSON.parse(localStorage.getItem('hubfinanzas')) || []; }
+        catch { data = []; }
+
+        data.push({
+          id: Date.now(),
+          desc,
+          amt,
+          tipo,
+          cat,
+          date: new Date().toISOString().slice(0, 10)
+        });
+
+        localStorage.setItem('hubfinanzas', JSON.stringify(data));
+
+        document.getElementById('finDesc').value = '';
+        document.getElementById('finAmt').value = '';
+
+        this.refresh();
+        window.HubDashboard?.renderDashFin?.();
+      }
+    };
+  </script>
+
+  <script src="./js/core/hub-core.js" defer></script>
+  <script src="./js/pages/hub/hub-dashboard.js" defer></script>
+  <script src="./js/pages/hub/hub-planner.js" defer></script>
+  <script src="./js/pages/hub/hub-inbox.js" defer></script>
+
+  <script>
+    window.addEventListener('load', () => {
+      if (window.HubCore?.init) HubCore.init();
+      if (window.HubDashboard?.init) HubDashboard.init();
+      if (window.HubPlanner?.init) HubPlanner.init();
+      if (window.HubInbox?.init) HubInbox.init();
+      if (window.HubMetas?.init) HubMetas.init();
+      if (window.HubHealth?.init) HubHealth.init();
+      if (window.HubFinanzas?.init) HubFinanzas.init();
+
+      document.querySelectorAll('.hub-page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-dashboard')?.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector('[title="Dashboard"]')?.classList.add('active');
+    });
+  </script>
+</body>
+</html>

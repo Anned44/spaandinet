@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="es" data-theme="night" data-space="hub">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AndyNet — Shell Demo</title>
+
+  <style>
+    :root {
+      --bg: #0f0d14;
+      --surface: #17141f;
+      --surface-2: #1e1a28;
+      --border: rgba(255,255,255,0.08);
+      --border-2: rgba(255,255,255,0.14);
+      --text: #e9e4f2;
+      --muted: #9f97b2;
+      --header-h: 60px;
+      --sidebar-w-open: 220px;
+      --sidebar-w-closed: 74px;
+      --radius: 18px;
+      --shadow: 0 20px 60px rgba(0,0,0,0.28);
+      --space-accent: #5A7AAA;
+      --transition: 260ms cubic-bezier(.2,.8,.2,1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top right, color-mix(in srgb, var(--space-accent) 18%, transparent), transparent 30%),
+        radial-gradient(circle at bottom left, rgba(255,255,255,0.03), transparent 35%),
+        var(--bg);
+    }
+
+    .app-shell {
+      min-height: 100vh;
+    }
+
+    .app-header {
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15,13,20,0.82);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-left,
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+    }
+
+    .brand-glyph {
+      font-size: 18px;
+      color: var(--space-accent);
+      text-shadow: 0 0 18px color-mix(in srgb, var(--space-accent) 45%, transparent);
+      animation: glyph-spin 10s linear infinite;
+      transform-origin: 50% 50%;
+    }
+
+    @keyframes glyph-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+    }
+
+    .brand-space {
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .icon-btn,
+    .nav-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+      color: var(--muted);
+      cursor: pointer;
+      transition:
+        background var(--transition),
+        border-color var(--transition),
+        color var(--transition),
+        transform var(--transition);
+    }
+
+    .icon-btn:hover,
+    .nav-btn:hover,
+    .space-link:hover {
+      background: rgba(255,255,255,0.05);
+      border-color: var(--border-2);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .app-body {
+      display: flex;
+      min-height: calc(100vh - var(--header-h));
+    }
+
+    .app-sidebar {
+      width: var(--sidebar-w-open);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      transition: width var(--transition), padding var(--transition);
+      overflow: hidden;
+    }
+
+    .app-shell.is-collapsed .app-sidebar {
+      width: var(--sidebar-w-closed);
+      padding: 16px 10px;
+    }
+
+    .sidebar-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .space-link {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition:
+        background var(--transition),
+        border-color var(--transition),
+        color var(--transition),
+        padding var(--transition);
+    }
+
+    .space-link.active {
+      background: color-mix(in srgb, var(--space-accent) 12%, transparent);
+      border-color: color-mix(in srgb, var(--space-accent) 28%, transparent);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+    }
+
+    .space-link-icon {
+      width: 22px;
+      text-align: center;
+      color: var(--space-accent);
+      text-shadow: 0 0 16px color-mix(in srgb, var(--space-accent) 40%, transparent);
+      flex-shrink: 0;
+    }
+
+    .space-link-label {
+      white-space: nowrap;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .app-shell.is-collapsed .space-link {
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    .app-shell.is-collapsed .space-link-label {
+      opacity: 0;
+      transform: translateX(-8px);
+      pointer-events: none;
+      width: 0;
+      overflow: hidden;
+    }
+
+    .app-main {
+      flex: 1;
+      padding: 24px;
+    }
+
+    .hero {
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--space-accent);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 500;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      max-width: 60ch;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: var(--surface);
+      padding: 18px;
+      min-height: 160px;
+    }
+
+    .card-kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--space-accent);
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="app-header">
+      <div class="header-left">
+        <button class="icon-btn" data-sidebar-toggle aria-label="Colapsar sidebar">☰</button>
+
+        <div class="brand">
+          <span class="brand-glyph" data-space-icon>✦</span>
+
+          <div class="brand-text">
+            <span class="brand-title">AndyNet</span>
+            <span class="brand-space" data-space-label>Hub</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button class="icon-btn" type="button">◐</button>
+        <button class="nav-btn" type="button">Nav</button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="app-sidebar" data-sidebar>
+        <nav class="sidebar-group">
+          <button class="space-link active" data-go-space="hub">
+            <span class="space-link-icon">✦</span>
+            <span class="space-link-label">Hub</span>
+          </button>
+
+          <button class="space-link" data-go-space="studio">
+            <span class="space-link-icon">◧</span>
+            <span class="space-link-label">Studio</span>
+          </button>
+
+          <button class="space-link" data-go-space="muse">
+            <span class="space-link-icon">✺</span>
+            <span class="space-link-label">Muse</span>
+          </button>
+
+          <button class="space-link" data-go-space="self">
+            <span class="space-link-icon">❋</span>
+            <span class="space-link-label">Self</span>
+          </button>
+        </nav>
+      </aside>
+
+      <main class="app-main">
+        <section class="hero">
+          <div class="hero-eyebrow" data-space-tone>operativo</div>
+          <h1 data-space-heading>Centro operativo diario.</h1>
+          <p data-space-description>
+            Este shell comparte header y sidebar entre todos los espacios y solo cambia
+            identidad, tono y contenido central según el espacio activo.
+          </p>
+        </section>
+
+        <section class="cards">
+          <article class="card">
+            <div class="card-kicker">Global UI</div>
+            <h3>Header compartido</h3>
+            <p>El header vive arriba en todos los espacios y cambia nombre, icono y color del espacio activo.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-kicker">Navegación</div>
+            <h3>Sidebar empotrable</h3>
+            <p>La barra lateral forma parte del layout y puede colapsarse sin convertirse en drawer flotante.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-kicker">SPA</div>
+            <h3>Base escalable</h3>
+            <p>Esta mini demo te sirve como primer shell real antes de conectar vistas, router y store.</p>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import Shell from './js/shell.js';
+    Shell.init('hub');
+  </script>
+</body>
+</html>

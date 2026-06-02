@@ -1,0 +1,104 @@
+:root {
+  --bg: #0c0a12;
+  --s1: #120f1a;
+  --s2: #1a1625;
+  --s3: #241e30;
+
+  --border: rgba(180, 140, 220, 0.08);
+  --border-strong: rgba(180, 140, 220, 0.15);
+
+  --text: #d4cfe0;
+  --text-strong: #f0ecf8;
+  --muted: #5a4f70;
+  --muted-2: #8a7a9a;
+
+  --hub: #5a7aaa;
+  --studio: #c8965a;
+  --muse: #9b7ab8;
+  --self: #f4a7b9;
+
+  --white-soft: #ede5f5;
+  --white: #ffffff;
+
+  --font-serif: "DM Serif Display", Georgia, serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  --font-sans: "Inter", sans-serif;
+  --font-muse: "Amarante", Georgia, serif;
+  --font-quote: "Cormorant Garamond", "DM Serif Display", Georgia, serif;
+
+  --hero-bg: linear-gradient(180deg, #0c0a12 0%, #120f1a 100%);
+  --hero-title-gradient: linear-gradient(
+    110deg,
+    #e8e0f5 0%,
+    #ffffff 30%,
+    #c0b4cc 52%,
+    #e0d8f0 72%,
+    #ffffff 100%
+  );
+
+  --shadow-glow-muse: 0 0 14px rgba(155, 122, 184, 0.6);
+  --shadow-glow-hub: 0 0 14px rgba(90, 122, 170, 0.6);
+  --shadow-glow-studio: 0 0 14px rgba(200, 150, 90, 0.6);
+  --shadow-glow-self: 0 0 14px rgba(244, 167, 185, 0.6);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 20px;
+  --radius-pill: 999px;
+
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.22s ease;
+  --transition-spring: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:root[data-theme="day"] {
+  --bg: #f2eff8;
+  --s1: #ebe6f5;
+  --s2: #e2daf0;
+  --s3: #d5cce8;
+
+  --border: rgba(140, 100, 180, 0.12);
+  --border-strong: rgba(140, 100, 180, 0.25);
+
+  --text: #2d1b4e;
+  --text-strong: #1a0f33;
+  --muted: #8b6fa0;
+  --muted-2: #6a4f80;
+
+  --hero-bg: linear-gradient(180deg, #f7f3fb 0%, #ebe6f5 100%);
+  --hero-title-gradient: linear-gradient(
+    110deg,
+    #3d215f 0%,
+    #6e4d92 35%,
+    #9b7ab8 55%,
+    #4f3574 80%,
+    #2d1b4e 100%
+  );
+}
+
+:root[data-theme="night"] {
+  --bg: #0c0a12;
+  --s1: #120f1a;
+  --s2: #1a1625;
+  --s3: #241e30;
+
+  --border: rgba(180, 140, 220, 0.08);
+  --border-strong: rgba(180, 140, 220, 0.15);
+
+  --text: #d4cfe0;
+  --text-strong: #f0ecf8;
+  --muted: #5a4f70;
+  --muted-2: #8a7a9a;
+
+  --hero-bg: linear-gradient(180deg, #0c0a12 0%, #120f1a 100%);
+  --hero-title-gradient: linear-gradient(
+    110deg,
+    #e8e0f5 0%,
+    #ffffff 30%,
+    #c0b4cc 52%,
+    #e0d8f0 72%,
+    #ffffff 100%
+  );
+}

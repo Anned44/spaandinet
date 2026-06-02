@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Andy.net — Portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0a0810;
+      --surface: rgba(255,255,255,.03);
+      --border: rgba(180,140,220,.08);
+      --border-strong: rgba(180,140,220,.14);
+      --text: #d8d1e3;
+      --muted: #7d7291;
+      --muted-soft: #564d66;
+      --hub: #6d86b2;
+      --studio: #b86a4f;
+      --muse: #a786ca;
+      --self: #f0b0c0;
+      --quote-serif: 'Cormorant Garamond', serif;
+      --display: 'Bodoni Moda', serif;
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'Inter', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(140,110,185,.12), transparent 30%),
+        radial-gradient(circle at 84% 16%, rgba(96,120,180,.1), transparent 32%),
+        radial-gradient(circle at 50% 100%, rgba(240,176,192,.06), transparent 40%);
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,8,16,.72);
+      backdrop-filter: blur(16px);
+    }
+
+    .top-left, .top-right { display: flex; align-items: center; gap: 12px; }
+    .logo, .header-title, .top-btn, .theme-toggle, .hero-kicker, .space-index, .space-meta, .hero-note {
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .18em;
+    }
+    .logo { font-size: 9px; color: var(--muted); }
+    .header-title { font-size: 9px; color: var(--muted-soft); }
+    .top-btn, .theme-toggle {
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 9px;
+      cursor: pointer;
+      transition: .25s ease;
+    }
+    .top-btn:hover, .theme-toggle:hover { color: var(--text); background: rgba(255,255,255,.04); }
+
+    .portal {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .hero {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      min-height: 100vh;
+      padding: 3rem 1.5rem;
+      overflow: visible;
+      isolation: isolate;
+    }
+
+    #galaxyCanvas, #heroCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      top: 0;
+      left: 0;
+    }
+
+    #galaxyCanvas { z-index: 1; }
+    #heroCanvas { z-index: 2; }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, rgba(255,255,255,.02), transparent 25%),
+        linear-gradient(to bottom, rgba(10,8,16,.05), rgba(10,8,16,.25) 70%, rgba(10,8,16,.75));
+    }
+
+    .hero-inner { position: relative; z-index: 3; max-width: 1100px; width: 100%; }
+    .hero-kicker { font-size: 9px; color: var(--muted); margin-bottom: 1.25rem; opacity: 0; }
+    .hero-quote {
+      font-family: var(--quote-serif);
+      font-style: italic;
+      font-size: clamp(1rem, 1.5vw, 1.16rem);
+      font-weight: 500;
+      color: #efe7f8;
+      opacity: 0;
+      margin-bottom: 1.4rem;
+      cursor: pointer;
+      transition: .25s ease;
+      user-select: none;
+      pointer-events: auto;
+    }
+    .hero-quote:hover { opacity: .94; transform: translateY(-2px); }
+
+    .hero-title-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title {
+      font-family: var(--display);
+      font-size: clamp(3.8rem, 12vw, 8rem);
+      line-height: .84;
+      letter-spacing: -.045em;
+      font-style: italic;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(110deg, #d4cbd9 0%, #e8e0f0 34%, #bfb3c9 56%, #dcd3e6 78%, #e8e0f0 100%);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: heroShimmer 7s ease-in-out infinite, heroFloat 9s ease-in-out infinite, heroPulse 4s ease-in-out infinite;
+      filter: drop-shadow(0 0 30px rgba(195,176,235,.25)) drop-shadow(0 0 50px rgba(140,100,200,.12));
+      text-shadow: 0 0 40px rgba(195,176,235,.4);
+    }
+
+    .hero-note { margin-top: 1rem; font-size: 9px; color: var(--muted-soft); opacity: 0; }
+    .hero-divider { width: 44px; height: 1px; margin: 1.25rem auto 1.4rem; background: var(--border-strong); opacity: 0; }
+
+    .hero-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      opacity: 0;
+    }
+
+    .spaces-band {
+      position: relative;
+      z-index: 4;
+      width: min(1200px, calc(100% - 1.75rem));
+      margin: 0 auto 1.2rem;
+      border: 1px solid rgba(168,134,202,.18);
+      border-radius: 30px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.012)),
+        radial-gradient(circle at top left, rgba(167,134,202,.12), transparent 36%),
+        radial-gradient(circle at bottom right, rgba(109,134,178,.1), transparent 34%);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 60px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.04);
+      overflow: hidden;
+    }
+
+    .spaces {
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+
+    .space-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 1.25rem 1.25rem;
+      text-decoration: none;
+      color: inherit;
+      border-right: 1px solid rgba(168,134,202,.12);
+      min-height: 100px;
+      overflow: visible;
+      transition: background .3s ease;
+      opacity: 0;
+    }
+
+    .space-card:last-child { border-right: none; }
+    .space-glyph {
+      position: relative;
+      z-index: 2;
+      font-size: 1.78rem;
+      line-height: 1;
+      text-shadow: 0 0 20px currentColor, 0 0 36px color-mix(in srgb, currentColor 35%, transparent);
+      transform: translateY(-1px);
+    }
+
+    .space-card.hub { color: var(--hub); }
+    .space-card.studio { color: var(--studio); }
+    .space-card.muse { color: var(--muse); }
+    .space-card.self { color: var(--self); }
+
+    .space-copy { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 5px; text-align: left; }
+    .space-index { font-size: 8px; color: #8c82a3; opacity: .9; }
+    .space-name {
+      font-family: var(--quote-serif);
+      font-size: 1.16rem;
+      line-height: 1;
+      letter-spacing: .01em;
+      color: #f6f1ff;
+      text-shadow: 0 0 12px rgba(255,255,255,.08);
+    }
+    .space-meta { font-size: 8px; color: #9a91ab; opacity: .9; }
+
+    @keyframes heroShimmer { 0%,100% { background-position: 100% 50%; } 50% { background-position: 0% 50%; } }
+    @keyframes heroFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes heroPulse { 0%,100% { filter: drop-shadow(0 0 40px rgba(195,176,235,.6)) drop-shadow(0 0 80px rgba(140,100,200,.3)); } 50% { filter: drop-shadow(0 0 60px rgba(195,176,235,.9)) drop-shadow(0 0 120px rgba(140,100,200,.5)); } }
+
+    @media (max-width: 900px) {
+      .spaces-band { width: min(100%, calc(100% - 1.5rem)); }
+      .spaces { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .top-bar { padding: .9rem 1rem; }
+      .header-title { display: none; }
+      .hero { padding: 5.2rem 1rem 2.2rem; }
+      .hero-title { font-size: clamp(4.4rem, 20vw, 7rem); }
+      .spaces-band { width: calc(100% - 1rem); margin-bottom: 1rem; border-radius: 22px; }
+      .spaces { grid-template-columns: 1fr; }
+      .space-card { border-right: none; border-bottom: 1px solid var(--border); min-height: 82px; }
+      .space-card:last-child { border-bottom: none; }
+      .space-name { font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-left">
+      <div class="logo">Andy.net</div>
+      <span class="header-title">Portal</span>
+    </div>
+
+    <div class="top-right">
+      <button class="theme-toggle" id="portalThemeToggle" type="button" title="cambiar tema"><span class="toggle-icon">◐</span></button>
+      <button class="top-btn" type="button">Nav</button>
+    </div>
+  </header>
+
+  <main class="portal">
+    <section class="hero">
+      <canvas id="galaxyCanvas"></canvas>
+      <canvas id="heroCanvas"></canvas>
+
+      <div class="hero-inner">
+        <div class="hero-kicker">Intelligent workspace / portal</div>
+        <div class="hero-quote" id="heroQuote" title="click para cambiar"></div>
+
+        <div class="hero-title-wrap">
+          <h1 class="hero-title">Ανδρέα</h1>
+        </div>
+
+        <div class="hero-divider"></div>
+
+        <div class="hero-footer">
+          <span id="heroDate"></span>
+          <span>—</span>
+          <span id="heroTime"></span>
+        </div>
+
+        <div class="hero-note">Browse, think, save, compare and act.</div>
+      </div>
+    </section>
+
+    <section class="spaces-band">
+      <nav class="spaces" aria-label="Spaces">
+        <a class="space-card hub" href="hub.html">
+          <span class="space-glyph">✦</span>
+          <span class="space-copy">
+            <span class="space-index">01</span>
+            <span class="space-name">Hub</span>
+            <span class="space-meta">Planner · Inbox</span>
+          </span>
+        </a>
+
+        <a class="space-card studio" href="studio.html">
+          <span class="space-glyph">◧</span>
+          <span class="space-copy">
+            <span class="space-index">02</span>
+            <span class="space-name">Studio</span>
+            <span class="space-meta">Projects · Journal</span>
+          </span>
+        </a>
+
+        <a class="space-card muse" href="muse.html">
+          <span class="space-glyph">✺</span>
+          <span class="space-copy">
+            <span class="space-index">03</span>
+            <span class="space-name">Muse</span>
+            <span class="space-meta">Design · Art</span>
+          </span>
+        </a>
+
+        <a class="space-card self" href="self.html">
+          <span class="space-glyph">❋</span>
+          <span class="space-copy">
+            <span class="space-index">04</span>
+            <span class="space-name">Self</span>
+            <span class="space-meta">Anne · Home</span>
+          </span>
+        </a>
+      </nav>
+    </section>
+  </main>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

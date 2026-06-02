@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hub · Andy.net</title>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amarante&family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./css/core/base.css" />
+<link rel="stylesheet" href="./css/core/tokens.css" />
+<link rel="stylesheet" href="./css/components/layout-shell.css" />
+<link rel="stylesheet" href="./css/components/radial-nav.css" />
+<link rel="stylesheet" href="./css/pages/hub/hub-layout.css" />
+<link rel="stylesheet" href="./css/pages/hub/hub-dashboard.css" />
+<link rel="stylesheet" href="./css/pages/hub/hub-planner.css" />
+<link rel="stylesheet" href="./css/pages/hub/hub-inbox.css" />
+</head>
+
+<body>
+  <header class="hub-header">
+    <div class="header-left">
+      <button class="header-logo" type="button" onclick="HubCore.navTo(null,'dashboard')" title="Dashboard">
+        <span class="header-logo-glyph">✦</span>
+        <span class="header-title">Hub</span>
+      </button>
+    </div>
+
+    <div class="header-right">
+      <span class="autosave-indicator" id="autosaveIndicator">guardado</span>
+
+      <button class="theme-toggle" type="button" onclick="Theme.toggle()" title="cambiar tema">
+        <span class="theme-toggle-icon"></span>
+        <span class="theme-toggle-label">da</span>
+      </button>
+
+      <button
+        class="global-nav-radial-btn"
+        type="button"
+        data-space="hub"
+        onclick="GlobalNavRadial.toggle(this)"
+        title="Navegar"
+      ></button>
+    </div>
+
+    <div class="global-radial-menu">
+      <div class="global-radial-center"></div>
+      <div class="global-radial-item" data-space="portal"><div class="global-radial-tooltip">Portal</div></div>
+      <div class="global-radial-item active" data-space="hub"><div class="global-radial-tooltip">Hub</div></div>
+      <div class="global-radial-item" data-space="studio"><div class="global-radial-tooltip">Studio</div></div>
+      <div class="global-radial-item" data-space="muse"><div class="global-radial-tooltip">Muse</div></div>
+      <div class="global-radial-item" data-space="self"><div class="global-radial-tooltip">Self</div></div>
+    </div>
+
+    <div class="global-radial-overlay" onclick="GlobalNavRadial.closeMenu()"></div>
+  </header>
+
+  <div class="body-wrap">
+    <nav class="sidebar">
+      <button class="nav-btn active" onclick="HubCore.navTo(this,'dashboard')" title="Dashboard">
+        <span class="nav-icon">◌</span>
+        <span class="nav-label">Dashboard</span>
+      </button>
+
+      <button class="nav-btn" onclick="HubCore.navTo(this,'planner')" title="Planner">
+        <span class="nav-icon">◐</span>
+        <span class="nav-label">Planner</span>
+      </button>
+
+      <button class="nav-btn" onclick="HubCore.navTo(this,'inbox')" title="Inbox">
+        <span class="nav-icon">◎</span>
+        <span class="nav-label">Inbox</span>
+      </button>
+
+      <div class="nav-sep"></div>
+
+      <button class="nav-btn" onclick="HubCore.navTo(this,'metas')" title="Metas">
+        <span class="nav-icon">△</span>
+        <span class="nav-label">Metas</span>
+      </button>
+
+      <button class="nav-btn" onclick="HubCore.navTo(this,'health')" title="Health">
+        <span class="nav-icon">◍</span>
+        <span class="nav-label">Health</span>
+      </button>
+
+      <button class="nav-btn" onclick="HubCore.navTo(this,'finanzas')" title="Finanzas">
+        <span class="nav-icon">◈</span>
+        <span class="nav-label">Finanzas</span>
+      </button>
+
+      <div class="nav-sep"></div>
+
+      <button class="nav-btn" onclick="HubCore.navTo(this,'diario')" title="Diario">
+        <span class="nav-icon">—</span>
+        <span class="nav-label">Diario</span>
+      </button>
+
+      <div class="nav-spacer"></div>
+    </nav>
+
+    <main class="hub-main">
+      <section id="page-dashboard" class="hub-page active">
+        <div class="welcome-bar">
+          <div>
+            <div class="welcome-greeting" id="hubGreeting"></div>
+            <div class="welcome-date" id="hubDate"></div>
+            <div class="welcome-quote" id="hubQuote"></div>
+
+            <div class="clima-inline">
+              <span id="climaEmojiInline" style="font-size:16px;"></span>
+              <span class="clima-inline-temp" id="climaTempInline"></span>
+              <span class="clima-inline-desc" id="climaDescInline">cargando...</span>
+            </div>
+          </div>
+
+          <div class="clima-card">
+            <span class="clima-emoji" id="climaEmoji"></span>
+            <span class="clima-temp" id="climaTemp"></span>
+            <span class="clima-desc" id="climaDesc">cargando...</span>
+            <span class="clima-city">Chihuahua, MX</span>
+          </div>
+        </div>
+
+        <div class="wgrid">
+          <div class="widget w7">
+            <div class="wtitle">
+              <span>planner de hoy</span>
+              <button class="wlink" onclick="HubCore.navTo(document.querySelector('[title=&quot;Planner&quot;]'),'planner')">ver completo</button>
+            </div>
+            <div id="dashPlannerBlocks"></div>
+          </div>
+
+          <div class="widget w5">
+            <div class="wtitle">
+              <span>inbox reciente</span>
+              <button class="wlink" onclick="HubCore.navTo(document.querySelector('[title=&quot;Inbox&quot;]'),'inbox')">ver todos</button>
+            </div>
+            <div id="dashInboxItems"></div>
+          </div>
+
+          <div class="widget w5">
+            <div class="wtitle">
+              <span>proyectos</span>
+              <button class="wlink" onclick="HubCore.openProyDrawer()">ver todos</button>
+            </div>
+            <div id="dashProyItems"></div>
+          </div>
+
+          <div class="widget w4">
+            <div class="wtitle">
+              <span>metas</span>
+              <button class="wlink" onclick="HubCore.navTo(document.querySelector('[title=&quot;Metas&quot;]'),'metas')">ver todas</button>
+            </div>
+            <div id="dashMetasList"></div>
+          </div>
+
+          <div class="widget w3">
+            <div class="wtitle">
+              <span>finanzas</span>
+              <button class="wlink" onclick="HubCore.navTo(document.querySelector('[title=&quot;Finanzas&quot;]'),'finanzas')">detalle</button>
+            </div>
+            <div class="dash-fin-grid" id="dashFinGrid"></div>
+          </div>
+
+          <div class="widget w12">
+            <div class="wtitle">
+              <span>calendario</span>
+              <div class="cal-toggle">
+                <button class="cal-vbtn active" onclick="HubDashboard.setCalView('mes', this)">mes</button>
+                <button class="cal-vbtn" onclick="HubDashboard.setCalView('semana', this)">semana</button>
+                <button class="cal-vbtn" onclick="HubDashboard.setCalView('3dias', this)">3 días</button>
+              </div>
+            </div>
+
+            <div class="cal-nav-row">
+              <button class="cal-nbtn" onclick="HubDashboard.calNav(-1)">‹</button>
+              <div class="cal-nav-title" id="hubCalTitle"></div>
+              <button class="cal-nbtn" onclick="HubDashboard.calNav(1)">›</button>
+            </div>
+
+            <div id="hubCalGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-planner" class="hub-page">
+        <div class="page-h1">Planner</div>
+        <div class="page-sub">organiza tu día bloque a bloque</div>
+
+        <div class="pln-nav">
+          <button class="pln-nav-btn" onclick="HubPlanner.navDay(-1)">‹</button>
+          <div class="pln-nav-date" id="plnNavDate"></div>
+          <button class="pln-nav-btn" onclick="HubPlanner.navDay(1)">›</button>
+          <button class="pln-nav-btn" onclick="HubPlanner.goToday()" style="font-size:9px;letter-spacing:.1em;">hoy</button>
+          <input type="date" class="pln-date-jump" id="plnDateJump" onchange="HubPlanner.goToDate(this.value)" title="ir a fecha" />
+        </div>
+
+        <div class="pln-stats">
+          <div class="pln-stat"><span class="pln-stat-num" id="plnStatE">0</span><span class="pln-stat-lbl">Entradas</span></div>
+          <div class="pln-stat"><span class="pln-stat-num" id="plnStatC" style="color:var(--green);">0</span><span class="pln-stat-lbl">Completadas</span></div>
+          <div class="pln-stat"><span class="pln-stat-num" id="plnStatP" style="color:var(--hub);">0</span><span class="pln-stat-lbl">Progreso</span></div>
+        </div>
+
+        <div class="pln-intencion">
+          <div class="pln-intencion-label">intención del día</div>
+          <input class="pln-intencion-input" id="plnIntencion" placeholder="hoy quiero..." oninput="HubPlanner.saveIntencion()" />
+        </div>
+
+        <div id="plnBlocksContainer"></div>
+      </section>
+
+      <section id="page-inbox" class="hub-page">
+        <div class="page-h1">Inbox</div>
+        <div class="page-sub">capturas · procesa · actúa</div>
+
+        <div class="ibxs-stats">
+          <div class="ibxs-stat active" id="ibxTabPend" onclick="HubInbox.setStatusFilter(this,'pendientes')">
+            <span class="ibxs-num" id="ibxCntPend">0</span>
+            <span class="ibxs-lbl">pendientes</span>
+          </div>
+
+          <div class="ibxs-stat" id="ibxTabTodos" onclick="HubInbox.setStatusFilter(this,'todos')">
+            <span class="ibxs-num" id="ibxCntTodos">0</span>
+            <span class="ibxs-lbl">todos</span>
+          </div>
+
+          <div class="ibxs-stat" id="ibxTabProc" onclick="HubInbox.setStatusFilter(this,'procesados')">
+            <span class="ibxs-num" id="ibxCntProc">0</span>
+            <span class="ibxs-lbl">procesados</span>
+          </div>
+        </div>
+
+        <div class="ibxs-tags" id="ibxTagRow">
+          <button class="ibxs-tag active" data-tag="all" onclick="HubInbox.setTagFilter(this,'all')">todas</button>
+          <button class="ibxs-tag" data-tag="captura" onclick="HubInbox.setTagFilter(this,'captura')">captura</button>
+          <button class="ibxs-tag" data-tag="idea" onclick="HubInbox.setTagFilter(this,'idea')">idea</button>
+          <button class="ibxs-tag" data-tag="tarea" onclick="HubInbox.setTagFilter(this,'tarea')">tarea</button>
+          <button class="ibxs-tag" data-tag="nota" onclick="HubInbox.setTagFilter(this,'nota')">nota</button>
+          <button class="ibxs-tag" data-tag="proyecto" onclick="HubInbox.setTagFilter(this,'proyecto')">proyecto</button>
+          <button class="ibxs-tag" data-tag="evento" onclick="HubInbox.setTagFilter(this,'evento')">evento</button>
+          <button class="ibxs-tag" data-tag="recordatorio" onclick="HubInbox.setTagFilter(this,'recordatorio')">recordatorio</button>
+          <button class="ibxs-tag" data-tag="wishlist" onclick="HubInbox.setTagFilter(this,'wishlist')">wishlist</button>
+        </div>
+
+        <div id="ibxCaptureForm"></div>
+        <div class="ibxs-list" id="ibxItemsList"></div>
+      </section>
+
+      <section id="page-metas" class="hub-page">
+        <div class="page-h1">Metas</div>
+        <div class="page-sub">objetivos · progreso · logros</div>
+        <div id="metasMount"></div>
+      </section>
+
+      <section id="page-health" class="hub-page">
+        <div class="page-h1">Health</div>
+        <div class="page-sub">bienestar · hábitos · cuerpo · mente</div>
+        <div id="healthMount"></div>
+      </section>
+
+      <section id="page-finanzas" class="hub-page">
+        <div class="page-h1">Finanzas</div>
+        <div class="page-sub">gastos · ingresos · balance</div>
+        <div id="finanzasMount"></div>
+      </section>
+
+      <section id="page-diario" class="hub-page">
+        <div class="page-h1">Diario</div>
+        <div class="page-sub">reflexiones · intención · journaling</div>
+        <div class="stub-page">próximamente</div>
+      </section>
+    </main>
+  </div>
+
+  <div class="proy-drawer-overlay" id="proyDrawerOverlay" onclick="HubCore.closeProyDrawer(event)">
+    <div class="proy-drawer">
+      <div class="proy-drawer-header">
+        <span class="proy-drawer-title">proyectos</span>
+        <div class="proy-drawer-actions">
+          <button class="proy-drawer-studio-btn" onclick="window.location.href='studio.html'">Studio</button>
+          <button class="proy-drawer-close" onclick="HubCore.closeProyDrawer()">×</button>
+        </div>
+      </div>
+      <div class="proy-drawer-body" id="proyDrawerBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div id="ap-include"></div>
+
+  <script src="js/theme.js"></script>
+  <script src="js/hub-core.js" defer></script>
+  <script src="js/hub-dashboard.js" defer></script>
+  <script src="js/hub-planner.js" defer></script>
+  <script src="js/hub-inbox.js" defer></script>
+  <script src="js/studio-proyectos.js" defer></script>
+  <script src="js/andy-fab.js"></script>
+  <script src="js/appearance.js"></script>
+  <script src="js/cursor.js"></script>
+  <script src="js/global-nav-radial.js" defer></script>
+
+  <script>
+    window.addEventListener('load', () => {
+      Theme.init();
+      HubCore.init();
+      HubDashboard.init();
+      HubPlanner.init();
+      HubInbox.init();
+
+      document.querySelectorAll('.hub-page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-dashboard')?.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector('[title="Dashboard"]')?.classList.add('active');
+    });
+
+    fetch('appearance-panel.html')
+      .then(r => r.text())
+      .then(h => {
+        document.getElementById('ap-include').innerHTML = h;
+        if (typeof buildPanel === 'function') buildPanel();
+        if (typeof bindFooterActions === 'function') bindFooterActions();
+        if (typeof loadFontGrid === 'function') loadFontGrid('all');
+      })
+      .catch(err => console.error('Error cargando appearance-panel.html', err));
+  </script>
+</body>
+</html>

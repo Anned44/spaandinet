@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Andy.net — Portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0a0810;
+      --surface: rgba(255,255,255,.03);
+      --border: rgba(180,140,220,.08);
+      --border-strong: rgba(180,140,220,.14);
+      --text: #d8d1e3;
+      --muted: #7d7291;
+      --muted-soft: #564d66;
+      --hub: #6d86b2;
+      --studio: #b86a4f;
+      --muse: #a786ca;
+      --self: #f0b0c0;
+      --quote-serif: 'Cormorant Garamond', serif;
+      --display: 'Bodoni Moda', serif;
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'Inter', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(140,110,185,.12), transparent 30%),
+        radial-gradient(circle at 84% 16%, rgba(96,120,180,.1), transparent 32%),
+        radial-gradient(circle at 50% 100%, rgba(240,176,192,.06), transparent 40%);
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,8,16,.72);
+      backdrop-filter: blur(16px);
+    }
+
+    .top-left, .top-right { display: flex; align-items: center; gap: 12px; }
+    .logo, .header-title, .top-btn, .theme-toggle, .hero-kicker, .space-index, .space-meta, .hero-note {
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .18em;
+    }
+    .logo { font-size: 9px; color: var(--muted); }
+    .header-title { font-size: 9px; color: var(--muted-soft); }
+    .top-btn, .theme-toggle {
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 9px;
+      cursor: pointer;
+      transition: .25s ease;
+    }
+    .top-btn:hover, .theme-toggle:hover { color: var(--text); background: rgba(255,255,255,.04); }
+
+    .portal {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .hero {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      min-height: 100vh;
+      padding: 3rem 1.5rem;
+      overflow: visible;
+      isolation: isolate;
+    }
+
+    #galaxyCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 1;
+      top: 0;
+      left: 0;
+    }
+
+    #heroCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 1;
+      top: 0;
+      left: 0;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, rgba(255,255,255,.02), transparent 25%),
+        linear-gradient(to bottom, rgba(10,8,16,.05), rgba(10,8,16,.25) 70%, rgba(10,8,16,.75));
+    }
+
+    .hero-inner { position: relative; z-index: 3; max-width: 1100px; width: 100%; }
+    .hero-kicker { font-size: 9px; color: var(--muted); margin-bottom: 1.25rem; }
+
+    .hero-quote {
+      font-family: var(--quote-serif);
+      font-style: italic;
+      font-size: clamp(1rem, 1.5vw, 1.16rem);
+      font-weight: 500;
+      color: #efe7f8;
+      opacity: .72;
+      margin-bottom: 1.4rem;
+      cursor: pointer;
+      transition: .25s ease;
+      user-select: none;
+      pointer-events: auto;
+    }
+    .hero-quote:hover { opacity: .94; transform: translateY(-2px); }
+
+    .hero-title-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title {
+      font-family: var(--display);
+      font-size: clamp(3.8rem, 12vw, 8rem);
+      line-height: .84;
+      letter-spacing: -.045em;
+      font-style: italic;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(110deg, #e6ddf5 0%, #ffffff 34%, #cbbfd9 56%, #ece4f8 78%, #ffffff 100%);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: heroShimmer 7s ease-in-out infinite, heroFloat 9s ease-in-out infinite, heroPulse 4s ease-in-out infinite;
+      filter: drop-shadow(0 0 40px rgba(195,176,235,.6)) drop-shadow(0 0 80px rgba(140,100,200,.3));
+      text-shadow: 0 0 60px rgba(195,176,235,.8);
+    }
+
+    .hero-note {
+      margin-top: 1rem;
+      font-size: 9px;
+      color: var(--muted-soft);
+    }
+
+    .hero-divider {
+      width: 44px;
+      height: 1px;
+      margin: 1.25rem auto 1.4rem;
+      background: var(--border-strong);
+    }
+
+    .hero-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    .spaces-band {
+      position: relative;
+      z-index: 4;
+      width: min(1200px, calc(100% - 1.75rem));
+      margin: 0 auto 1.2rem;
+      border: 1px solid rgba(168,134,202,.18);
+      border-radius: 30px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.012)),
+        radial-gradient(circle at top left, rgba(167,134,202,.12), transparent 36%),
+        radial-gradient(circle at bottom right, rgba(109,134,178,.1), transparent 34%);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 60px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.04);
+      overflow: hidden;
+    }
+    .spaces-band::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.05), transparent);
+      opacity: .45;
+    }
+
+    .spaces {
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+
+    .space-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 1.25rem 1.25rem;
+      text-decoration: none;
+      color: inherit;
+      border-right: 1px solid rgba(168,134,202,.12);
+      transition: background .24s ease, transform .24s ease, border-color .24s ease, box-shadow .24s ease;
+      min-height: 100px;
+      overflow: hidden;
+    }
+    .space-card:last-child { border-right: none; }
+    .space-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: .28s ease;
+      background:
+        linear-gradient(135deg, color-mix(in srgb, currentColor 16%, transparent), transparent 42%),
+        linear-gradient(90deg, transparent, rgba(255,255,255,.028), transparent);
+      pointer-events: none;
+    }
+    .space-card::after {
+      content: '›';
+      position: relative;
+      z-index: 2;
+      font-family: var(--mono);
+      font-size: 16px;
+      line-height: 1;
+      color: color-mix(in srgb, currentColor 84%, #fff);
+      opacity: .7;
+      transform: translateX(0);
+      transition: .24s ease;
+      text-shadow: 0 0 14px currentColor;
+    }
+    .space-card:hover {
+      background: rgba(255,255,255,.038);
+      transform: translateY(-3px);
+      border-color: rgba(196,168,230,.22);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    .space-card:hover::before { opacity: .95; }
+    .space-card:hover::after { opacity: .95; transform: translateX(3px); }
+
+    .space-glyph {
+      position: relative;
+      z-index: 2;
+      font-size: 1.78rem;
+      line-height: 1;
+      opacity: 1;
+      text-shadow: 0 0 20px currentColor, 0 0 36px color-mix(in srgb, currentColor 35%, transparent);
+      transform: translateY(-1px);
+    }
+    .space-card.hub { color: var(--hub); }
+    .space-card.studio { color: var(--studio); }
+    .space-card.muse { color: var(--muse); }
+    .space-card.self { color: var(--self); }
+
+    .space-copy { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 5px; text-align: left; }
+    .space-index { font-size: 8px; color: #8c82a3; opacity: .9; }
+    .space-name {
+      font-family: var(--quote-serif);
+      font-size: 1.16rem;
+      line-height: 1;
+      letter-spacing: .01em;
+      color: #f6f1ff;
+      text-shadow: 0 0 12px rgba(255,255,255,.08);
+    }
+    .space-meta { font-size: 8px; color: #9a91ab; opacity: .9; }
+
+    @keyframes heroShimmer { 0%,100% { background-position: 100% 50%; } 50% { background-position: 0% 50%; } }
+    @keyframes heroFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes heroPulse { 0%,100% { filter: drop-shadow(0 0 40px rgba(195,176,235,.6)) drop-shadow(0 0 80px rgba(140,100,200,.3)); } 50% { filter: drop-shadow(0 0 60px rgba(195,176,235,.9)) drop-shadow(0 0 120px rgba(140,100,200,.5)); } }
+
+    @media (max-width: 900px) {
+      .spaces-band { width: min(100%, calc(100% - 1.5rem)); }
+      .spaces { grid-template-columns: 1fr 1fr; }
+      .space-card:nth-child(2n) { border-right: none; }
+      .space-card:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+    }
+
+    @media (max-width: 560px) {
+      .top-bar { padding: .9rem 1rem; }
+      .header-title { display: none; }
+      .hero { padding: 5.2rem 1rem 2.2rem; }
+      .hero-title { font-size: clamp(4.4rem, 20vw, 7rem); }
+      .spaces-band { width: calc(100% - 1rem); margin-bottom: 1rem; border-radius: 22px; }
+      .spaces { grid-template-columns: 1fr; }
+      .space-card { border-right: none; border-bottom: 1px solid var(--border); min-height: 82px; grid-template-columns: auto 1fr auto; }
+      .space-card:last-child { border-bottom: none; }
+      .space-name { font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-left">
+      <div class="logo">Andy.net</div>
+      <span class="header-title">Portal</span>
+    </div>
+
+    <div class="top-right">
+      <button class="theme-toggle" id="portalThemeToggle" type="button" title="cambiar tema"><span class="toggle-icon">◐</span></button>
+      <button class="top-btn" type="button">Nav</button>
+    </div>
+  </header>
+
+  <main class="portal">
+    <section class="hero">
+      <canvas id="galaxyCanvas"></canvas>
+      <canvas id="heroCanvas"></canvas>
+
+      <div class="hero-inner">
+        <div class="hero-kicker">Intelligent workspace / portal</div>
+        <div class="hero-quote" id="heroQuote" title="click para cambiar" onclick="nextQuote()"></div>
+
+        <div class="hero-title-wrap">
+          <h1 class="hero-title">Ανδρέα</h1>
+        </div>
+
+        <div class="hero-divider"></div>
+
+        <div class="hero-footer">
+          <span id="heroDate"></span>
+          <span>—</span>
+          <span id="heroTime"></span>
+        </div>
+
+        <div class="hero-note">Browse, think, save, compare and act.</div>
+      </div>
+    </section>
+
+    <section class="spaces-band">
+      <nav class="spaces" aria-label="Spaces">
+        <a class="space-card hub" href="hub.html">
+          <span class="space-glyph">✦</span>
+          <span class="space-copy">
+            <span class="space-index">01</span>
+            <span class="space-name">Hub</span>
+            <span class="space-meta">Planner · Inbox</span>
+          </span>
+        </a>
+
+        <a class="space-card studio" href="studio.html">
+          <span class="space-glyph">◧</span>
+          <span class="space-copy">
+            <span class="space-index">02</span>
+            <span class="space-name">Studio</span>
+            <span class="space-meta">Projects · Journal</span>
+          </span>
+        </a>
+
+        <a class="space-card muse" href="muse.html">
+          <span class="space-glyph">✺</span>
+          <span class="space-copy">
+            <span class="space-index">03</span>
+            <span class="space-name">Muse</span>
+            <span class="space-meta">Design · Art</span>
+          </span>
+        </a>
+
+        <a class="space-card self" href="self.html">
+          <span class="space-glyph">❋</span>
+          <span class="space-copy">
+            <span class="space-index">04</span>
+            <span class="space-name">Self</span>
+            <span class="space-meta">Anne · Home</span>
+          </span>
+        </a>
+      </nav>
+    </section>
+  </main>
+
+  <script>
+    const QUOTES = [
+      // ESTOICOS (50)
+      { text: 'Mientras se aplaza la vida, pasa.', author: 'Séneca' },
+      { text: 'No sufras por lo imaginado.', author: 'Marco Aurelio' },
+      { text: 'Confina tu atención al presente.', author: 'Marco Aurelio' },
+      { text: 'Lo que perturba a los hombres no son las cosas, sino las opiniones sobre las cosas.', author: 'Epicteto' },
+      { text: 'La felicidad de tu vida depende de la calidad de tus pensamientos.', author: 'Marco Aurelio' },
+      { text: 'Nunca sufras por el futuro si llegas a él, llegas con las mismas armas con que ahora enfrentas el presente.', author: 'Séneca' },
+      { text: 'El obstáculo es el camino.', author: 'Marco Aurelio' },
+      { text: 'Algunas cosas están en nuestro poder y otras no.', author: 'Epicteto' },
+      { text: 'No es las cosas en sí las que nos molestan, sino nuestras opiniones acerca de ellas.', author: 'Epicteto' },
+      { text: 'Vives como si tuvieras mil años por delante. ¿Y la muerte?', author: 'Marco Aurelio' },
+      { text: 'La enfermedad es un obstáculo para el cuerpo, pero no para tu voluntad, a menos que lo permitas.', author: 'Marco Aurelio' },
+      { text: 'Tienes poder sobre tu mente, no sobre los eventos externos. Date cuenta de esto y encontrarás la fuerza.', author: 'Marco Aurelio' },
+      { text: 'No es que tengas miedo, es que tu opinión te asusta.', author: 'Epicteto' },
+      { text: 'El hombre que ha anticipado el golpe ha evitado la mitad del mismo.', author: 'Séneca' },
+      { text: 'La vida es larga si sabes cómo usarla.', author: 'Séneca' },
+      { text: 'Todo es solo temporal: o cambiaré pronto o no existiré.', author: 'Marco Aurelio' },
+      { text: 'Tu trabajo es actuar, no los resultados de tu acción.', author: 'Epicteto' },
+      { text: 'No busques que las cosas sucedan como deseas, sino desea que sucedan como suceden.', author: 'Epicteto' },
+      { text: 'Si quieres mejorar, sé contento de parecer tonto.', author: 'Epicteto' },
+      { text: 'Solo las opiniones están en nuestro poder. Lo demás no.', author: 'Epicteto' },
+      { text: 'El dolor es breve si es intenso, y la muerte es rápida.', author: 'Séneca' },
+      { text: 'Si es posible, vivir con los demás. Si no es posible, vivir solo.', author: 'Marco Aurelio' },
+      { text: 'Busca no que las cosas no sucedan como deseas, sino que sucedan como suceden.', author: 'Epicteto' },
+      { text: 'Tú no eres responsable de las acciones de otros, solo de las propias.', author: 'Epicteto' },
+      { text: 'La virtud es el único bien verdadero.', author: 'Zenón de Citio' },
+      { text: 'Vive conforme a la naturaleza.', author: 'Zenón de Citio' },
+      { text: 'La amistad es una virtud.', author: 'Séneca' },
+      { text: 'Nadie es libre si es esclavo de sus pasiones.', author: 'Séneca' },
+      { text: 'La preocupación anticipada es mayor que la realidad.', author: 'Séneca' },
+      { text: 'No es el hombre quien sufre, sino su opinión sobre el sufrimiento.', author: 'Epicteto' },
+      { text: 'El sabio es rico aunque sea pobre.', author: 'Séneca' },
+      { text: 'Todo lo que sucede ha sucedido antes.', author: 'Marco Aurelio' },
+      { text: 'Quien conquista a sí mismo es superior a quien conquista ciudades.', author: 'Cleantes' },
+      { text: 'Deja ir lo que no puedes controlar.', author: 'Epicteto' },
+      { text: 'Tu libertad radica en tu capacidad de elegir tus pensamientos.', author: 'Marco Aurelio' },
+      { text: 'La muerte es una deuda que todos los hombres pagan.', author: 'Séneca' },
+      { text: 'No tiene valor el tiempo que pasas esperando a vivir.', author: 'Séneca' },
+      { text: 'El sabio sabe que ninguna cadena lo puede apresar.', author: 'Séneca' },
+      { text: 'Vive cada día como si fuera el primero.', author: 'Séneca' },
+      { text: 'El único camino hacia la paz es aceptar lo que no puedes cambiar.', author: 'Marco Aurelio' },
+      { text: 'La virtud no depende de las riquezas.', author: 'Epicteto' },
+      { text: 'Sé dueño de ti mismo.', author: 'Séneca' },
+      { text: 'Quien teme al sufrimiento ya sufre por el miedo.', author: 'Séneca' },
+      { text: 'La verdadera libertad es la libertad de la opinión.', author: 'Epicteto' },
+      { text: 'El tiempo es la cosa más valiosa que poseemos.', author: 'Séneca' },
+      { text: 'No hay bien sin esfuerzo.', author: 'Séneca' },
+      { text: 'Prepárate para lo peor, espera lo mejor, y toma lo que venga.', author: 'Marco Aurelio' },
+      { text: 'Eres aquello en lo que crees que eres.', author: 'Epicteto' },
+      { text: 'El poder verdadero es poder sobre uno mismo.', author: 'Séneca' },
+      { text: 'Controla lo que está bajo tu control; no intentes controlar lo que no lo está.', author: 'Epicteto' },
+      
+      // EPICUREÍSTAS - ATARAXA (50)
+      { text: 'La vida serena es la más placentera.', author: 'Epicuro' },
+      { text: 'La ausencia de dolor es el mayor placer.', author: 'Epicuro' },
+      { text: 'No temas a los dioses, no temas a la muerte.', author: 'Epicuro' },
+      { text: 'Cultiva amistades genuinas, son la fuente del placer duradero.', author: 'Epicuro' },
+      { text: 'La filosofía libera el alma del miedo.', author: 'Epicuro' },
+      { text: 'Vive oculto, lejos del tumulto de la multitud.', author: 'Epicuro' },
+      { text: 'La comida simple y el agua clara traen más gozo que los banquetes lujosos.', author: 'Epicuro' },
+      { text: 'Quien no está satisfecho con poco, no está satisfecho con nada.', author: 'Epicuro' },
+      { text: 'La paz mental es el verdadero tesoro.', author: 'Epicuro' },
+      { text: 'Evita lo que perturba tu tranquilidad.', author: 'Epicuro' },
+      { text: 'El miedo es la raíz de todo sufrimiento innecesario.', author: 'Epicuro' },
+      { text: 'La amistad es el ingrediente más importante de la vida feliz.', author: 'Epicuro' },
+      { text: 'Sé autosuficiente, no dependas de nada externo para tu paz.', author: 'Epicuro' },
+      { text: 'El placer no es exceso, sino ausencia de dolor.', author: 'Epicuro' },
+      { text: 'Rechaza los deseos innecesarios que traen agitación.', author: 'Epicuro' },
+      { text: 'La verdadera riqueza es desear poco.', author: 'Epicuro' },
+      { text: 'Vive sencillamente para vivir con paz.', author: 'Epicuro' },
+      { text: 'El sabio busca ataraxa, no el exceso.', author: 'Epicuro' },
+      { text: 'Toda ansiedad viene de deseos que no son naturales.', author: 'Epicuro' },
+      { text: 'La gloria y el poder traen perturbación, no paz.', author: 'Epicuro' },
+      { text: 'Vive entre amigos, alejado del ruido del mundo.', author: 'Epicuro' },
+      { text: 'La comida frugal y la conversación amable son suficientes.', author: 'Epicuro' },
+      { text: 'No busques abundancia, busca tranquilidad.', author: 'Epicuro' },
+      { text: 'La perturbación del alma es la única enfermedad verdadera.', author: 'Epicuro' },
+      { text: 'Quien domina sus deseos posee la verdadera libertad.', author: 'Epicuro' },
+      { text: 'Cultiva el jardín de tu propia paz interior.', author: 'Epicuro' },
+      { text: 'Los miedos infundados son la mayor cadena.', author: 'Epicuro' },
+      { text: 'La austeridad voluntaria es placer verdadero.', author: 'Epicuro' },
+      { text: 'No compitas, no ambiciones, vive en quietud.', author: 'Epicuro' },
+      { text: 'El exceso siempre termina en dolor.', author: 'Epicuro' },
+      { text: 'La vida contemplativa es la más agradable.', author: 'Epicuro' },
+      { text: 'Protege tu paz como si fuera tu vida misma.', author: 'Epicuro' },
+      { text: 'Los amigos verdaderos traen más felicidad que el dinero.', author: 'Epicuro' },
+      { text: 'El miedo a la muerte es la raíz de la ansiedad.', author: 'Epicuro' },
+      { text: 'Vive desapercibido y en paz.', author: 'Epicuro' },
+      { text: 'La salud del cuerpo es importante solo para la paz de la mente.', author: 'Epicuro' },
+      { text: 'Rechaza la política y la ambición de poder.', author: 'Epicuro' },
+      { text: 'La distancia de los asuntos públicos es un regalo.', author: 'Epicuro' },
+      { text: 'El placer del sabio es la quietud, no la agitación.', author: 'Epicuro' },
+      { text: 'Enseña a los demás que la paz es posible.', author: 'Epicuro' },
+      { text: 'La verdadera amistad es el placer más duradero.', author: 'Epicuro' },
+      { text: 'No desees lo que otros poseen, eso traerá turbación.', author: 'Epicuro' },
+      { text: 'La envidia es la muerte lenta de la paz.', author: 'Epicuro' },
+      { text: 'Simplifica tu vida, amplifica tu libertad.', author: 'Epicuro' },
+      { text: 'La satisfacción viene de desear poco, no de poseer mucho.', author: 'Epicuro' },
+      { text: 'Vive como si todos los días fuera tu último día en paz.', author: 'Epicuro' },
+      { text: 'El silencio y la solitud voluntaria son medicinas para el alma.', author: 'Epicuro' },
+      { text: 'La muerte no es nada si has vivido en paz.', author: 'Epicuro' },
+      { text: 'Enseña a tu mente a encontrar gozo en la sencillez.', author: 'Epicuro' }
+    ];
+    const MONTHNAMES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    const DAYFULL = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+    let quoteIdx = 0;
+
+    function initQuote() {
+      const now = new Date();
+      quoteIdx = (now.getDate() + 6 + Math.floor(now.getHours()/4)) % QUOTES.length;
+      renderQuote();
+    }
+    function renderQuote(fade = false) {
+      const el = document.getElementById('heroQuote');
+      if (!el) return;
+      const q = QUOTES[quoteIdx];
+      if (fade) {
+        el.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-4px)';
+        setTimeout(() => {
+          el.textContent = `${q.text} — ${q.author}`;
+          el.style.opacity = '.72';
+          el.style.transform = 'translateY(0)';
+        }, 220);
+      } else {
+        el.style.transition = 'none';
+        el.textContent = `${q.text} — ${q.author}`;
+        el.style.opacity = '.72';
+        el.style.transform = 'translateY(0)';
+      }
+    }
+    function nextQuote() {
+      quoteIdx = (quoteIdx + 1) % QUOTES.length;
+      renderQuote(true);
+    }
+    function initDate() {
+      const now = new Date();
+      document.getElementById('heroDate').textContent = `${DAYFULL[now.getDay()]}, ${now.getDate()} de ${MONTHNAMES[now.getMonth()]} de ${now.getFullYear()}`;
+    }
+    function updateTime() {
+      document.getElementById('heroTime').textContent = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+    }
+    
+    initQuote();
+    initDate();
+    updateTime();
+    setInterval(updateTime, 60000);
+
+    (function () {
+      const KEY = 'andytheme';
+      const DAYVARS = {
+        '--bg': '#f2eff8', '--surface': 'rgba(78,60,116,.05)', '--border': 'rgba(140,100,180,.12)', '--border-strong': 'rgba(140,100,180,.22)',
+        '--text': '#2d1b4e', '--muted': '#8b6fa0', '--muted-soft': '#6a4f80'
+      };
+      const NIGHTVARS = {
+        '--bg': '#0a0810', '--surface': 'rgba(255,255,255,.03)', '--border': 'rgba(180,140,220,.08)', '--border-strong': 'rgba(180,140,220,.14)',
+        '--text': '#d8d1e3', '--muted': '#7d7291', '--muted-soft': '#564d66'
+      };
+      function applyTheme(theme) {
+        const vars = theme === 'day' ? DAYVARS : NIGHTVARS;
+        Object.entries(vars).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+        localStorage.setItem(KEY, theme);
+        const btn = document.getElementById('portalThemeToggle');
+        if (btn) btn.querySelector('.toggle-icon').textContent = theme === 'day' ? '☀' : '◐';
+      }
+      window.portalToggleTheme = function () {
+        applyTheme(localStorage.getItem(KEY) === 'day' ? 'night' : 'day');
+      };
+      document.getElementById('portalThemeToggle').addEventListener('click', window.portalToggleTheme);
+      applyTheme(localStorage.getItem(KEY) || 'night');
+    })();
+
+    // GALAXY BACKGROUND
+    (function () {
+      const canvas = document.getElementById('galaxyCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const hero = canvas.parentElement;
+      function resize() { canvas.width = hero.offsetWidth; canvas.height = hero.offsetHeight; }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // Generar estrellas estáticas
+      const stars = Array.from({ length: 200 }, () => ({
+        x: Math.random() * hero.offsetWidth,
+        y: Math.random() * hero.offsetHeight,
+        r: Math.random() * 1.5,
+        brightness: Math.random() * 0.7 + 0.3
+      }));
+
+      // Generar nebulosas
+      const nebulae = [
+        { x: 0.2, y: 0.3, hue: 260, size: 0.15 },
+        { x: 0.8, y: 0.2, hue: 280, size: 0.12 },
+        { x: 0.5, y: 0.8, hue: 300, size: 0.2 },
+        { x: 0.1, y: 0.7, hue: 240, size: 0.1 }
+      ];
+
+      let t = 0;
+      function draw() {
+        // Fondo base muy oscuro
+        ctx.fillStyle = '#0a0810';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Dibujar nebulosas con movimiento suave
+        nebulae.forEach((neb, i) => {
+          const x = hero.offsetWidth * neb.x;
+          const y = hero.offsetHeight * neb.y;
+          const size = hero.offsetWidth * neb.size;
+          const drift = Math.sin(t * 0.0005 + i) * 20;
+
+          // Glow principal
+          const grad = ctx.createRadialGradient(x + drift, y, size * 0.2, x + drift, y, size);
+          grad.addColorStop(0, `hsla(${neb.hue}, 70%, 40%, 0.15)`);
+          grad.addColorStop(0.5, `hsla(${neb.hue}, 60%, 30%, 0.08)`);
+          grad.addColorStop(1, `hsla(${neb.hue}, 50%, 20%, 0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(x + drift, y, size, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Glow secundario
+          const grad2 = ctx.createRadialGradient(x - drift * 0.5, y - drift * 0.3, size * 0.3, x - drift * 0.5, y - drift * 0.3, size * 1.5);
+          grad2.addColorStop(0, `hsla(${neb.hue + 20}, 50%, 30%, 0.08)`);
+          grad2.addColorStop(1, `hsla(${neb.hue}, 30%, 20%, 0)`);
+          ctx.fillStyle = grad2;
+          ctx.beginPath();
+          ctx.arc(x - drift * 0.5, y - drift * 0.3, size * 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Dibujar estrellas
+        stars.forEach(star => {
+          const twinkle = 0.3 + 0.7 * (Math.sin(t * 0.001 + star.x) + 1) * 0.5;
+          ctx.fillStyle = `rgba(255, 255, 255, ${star.brightness * twinkle * 0.8})`;
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Star glow difuminado
+          ctx.fillStyle = `rgba(200, 180, 255, ${star.brightness * twinkle * 0.3})`;
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.r * 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Extra blur effect
+          ctx.fillStyle = `rgba(180, 150, 220, ${star.brightness * twinkle * 0.15})`;
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.r * 8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        t++;
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // ORB CANVAS
+    (function () {
+      const canvas = document.getElementById('heroCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const hero = canvas.parentElement;
+      function resize() { canvas.width = hero.offsetWidth; canvas.height = hero.offsetHeight; }
+      const orbCount = window.innerWidth < 640 ? 6 : 10;
+      
+      function generateOrbs() {
+        return Array.from({ length: orbCount }, (_, idx) => {
+          const seed = idx * 12.9898 + 78.233;
+          const randomVal = Math.sin(seed) * 43758.5453;
+          const rand = randomVal - Math.floor(randomVal);
+          const gridX = idx % 3;
+          const gridY = Math.floor(idx / 3);
+          const offsetX = (rand * 0.6 + 0.2) * (hero.offsetWidth / 3);
+          const offsetY = (Math.sin(seed * 2.5) * 0.5 + 0.5) * (hero.offsetHeight / 2.5);
+          return {
+            x: (gridX * (hero.offsetWidth / 3)) + offsetX,
+            y: (gridY * (hero.offsetHeight / 2.5)) + offsetY,
+            r: Math.sin(seed * 3.14159) * 45 + 75,
+            phase: rand * Math.PI * 2,
+            dx: (rand - 0.5) * 0.15,
+            dy: (Math.sin(seed * 1.5) - 0.5) * 0.1,
+            hue: [260, 280, 245, 300, 255][idx % 5],
+            sat: Math.floor(Math.sin(seed * 2) * 12.5 + 37.5),
+            behavior: idx % 2 === 0 ? "chase" : "flee",
+            baseGlow: Math.sin(seed * 4) * 0.1 + 0.5
+          };
+        });
+      }
+      
+      let orbs = generateOrbs();
+      
+      function resize() { 
+        canvas.width = hero.offsetWidth; 
+        canvas.height = hero.offsetHeight;
+        orbs = generateOrbs();
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      
+      let t = 0;
+      let mouseX = canvas.width / 2;
+      let mouseY = canvas.height / 2;
+      let mouseActive = false;
+      
+      document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX - canvas.getBoundingClientRect().left;
+        mouseY = e.clientY - canvas.getBoundingClientRect().top;
+        mouseActive = true;
+      });
+
+      document.addEventListener('mouseleave', () => {
+        mouseActive = false;
+      });
+      
+      function draw() {
+        ctx.fillStyle = 'rgba(10, 8, 16, 0.06)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        t += .0065;
+        orbs.forEach(o => {
+          const dx = mouseX - o.x;
+          const dy = mouseY - o.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const angle = Math.atan2(dy, dx);
+          
+          if (mouseActive && dist < 400) {
+            const speed = 0.15;
+            if (o.behavior === 'chase') {
+              o.dx += Math.cos(angle) * speed * 0.12;
+              o.dy += Math.sin(angle) * speed * 0.12;
+            } else {
+              o.dx -= Math.cos(angle) * speed * 0.12;
+              o.dy -= Math.sin(angle) * speed * 0.12;
+            }
+          }
+          
+          o.dx += (Math.random() - 0.5) * 0.02;
+          o.dy += (Math.random() - 0.5) * 0.02;
+          
+          const maxSpeed = 0.45;
+          const orbSpeed = Math.sqrt(o.dx * o.dx + o.dy * o.dy);
+          if (orbSpeed > maxSpeed) {
+            o.dx = (o.dx / orbSpeed) * maxSpeed;
+            o.dy = (o.dy / orbSpeed) * maxSpeed;
+          }
+          
+          o.dx *= 0.94;
+          o.dy *= 0.94;
+          
+          o.x += o.dx;
+          o.y += o.dy;
+          
+          if (o.x < -o.r * 2) o.x = canvas.width + o.r;
+          if (o.x > canvas.width + o.r * 2) o.x = -o.r;
+          if (o.y < -o.r * 2) o.y = canvas.height + o.r;
+          if (o.y > canvas.height + o.r * 2) o.y = -o.r;
+
+          const p = o.r * (.9 + .1 * Math.sin(t * 1.1 + o.phase));
+          const a = .055 + .035 * Math.sin(t + o.phase);
+          
+          const glowIntensity = o.baseGlow + (orbSpeed * 0.08);
+
+          // GLOW EFFECT (mucho más sutil)
+          const glowGradient = ctx.createRadialGradient(o.x, o.y, p * 0.3, o.x, o.y, p * 1.8);
+          glowGradient.addColorStop(0, `hsla(${o.hue},${o.sat}%,60%,${a * glowIntensity * 0.08})`);
+          glowGradient.addColorStop(0.5, `hsla(${o.hue},${o.sat}%,40%,${a * glowIntensity * 0.02})`);
+          glowGradient.addColorStop(1, `hsla(${o.hue},${o.sat}%,20%,0)`);
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, p * 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = glowGradient;
+          ctx.fill();
+
+          // MAIN ORB (muy sutil)
+          const g = ctx.createRadialGradient(o.x - p * .3, o.y - p * .3, p * .08, o.x, o.y, p);
+          g.addColorStop(0, `hsla(${o.hue},${o.sat + 24}%,92%,${a * 1.2})`);
+          g.addColorStop(.15, `hsla(${o.hue},${o.sat + 18}%,85%,${a * 0.9})`);
+          g.addColorStop(.3, `hsla(${o.hue},${o.sat + 10}%,72%,${a * 0.5})`);
+          g.addColorStop(.58, `hsla(${o.hue + 12},${o.sat}%,52%,${a * 0.25})`);
+          g.addColorStop(1, `hsla(${o.hue},${o.sat}%,18%,0)`);
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, p, 0, Math.PI * 2);
+          ctx.fillStyle = g;
+          ctx.fill();
+
+          // HIGHLIGHT (muy sutil)
+          const hl = ctx.createRadialGradient(o.x - p * .35, o.y - p * .35, 0, o.x - p * .35, o.y - p * .35, p * .5);
+          hl.addColorStop(0, `rgba(255,255,255,${a * 0.5})`);
+          hl.addColorStop(.2, `rgba(255,255,255,${a * 0.2})`);
+          hl.addColorStop(.5, `rgba(255,255,255,${a * 0.05})`);
+          hl.addColorStop(1, `rgba(255,255,255,0)`);
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, p, 0, Math.PI * 2);
+          ctx.fillStyle = hl;
+          ctx.fill();
+
+          // SHADOW
+          const shadow = ctx.createRadialGradient(o.x + p * .25, o.y + p * .25, p * .2, o.x + p * .25, o.y + p * .25, p * .9);
+          shadow.addColorStop(0, `rgba(0,0,0,${a * 0.3})`);
+          shadow.addColorStop(1, `rgba(0,0,0,0)`);
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, p, 0, Math.PI * 2);
+          ctx.fillStyle = shadow;
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+  </script>
+</body>
+</html>
